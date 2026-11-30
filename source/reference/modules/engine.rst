@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 4.7.2
 
 .. meta::
    :description: Crafter Engine is the CrafterCMS content delivery module — serving REST, GraphQL, and FreeMarker-rendered content for web and mobile apps.
@@ -291,6 +291,19 @@ Step 2: Configure the Delivery for Serverless Mode
    - ``crafter.engine.s3.accessKey``
    - ``crafter.engine.s3.secretKey``
 
+   To list sites from Studio instead of S3, also set these. Both must be set. When either one is empty, Engine lists
+   sites from S3.
+
+   - ``crafter.engine.studio.url``: Studio base URL, including the context path (for example
+     ``http://localhost:8080/studio``)
+   - ``crafter.engine.studio.siteManagementToken``: value of ``STUDIO_SITE_MANAGEMENT_TOKEN``, sent as the
+     ``X-Crafter-Management-Token`` header. See :ref:`env-var-management-tokens`
+
+   If the Studio call fails, Engine lists sites from S3. The call uses ``crafter.engine.studio.connectTimeout`` and
+   ``crafter.engine.studio.readTimeout`` (5000 and 10000 milliseconds). The all-sites health check uses the shorter
+   ``crafter.engine.studio.healthCheck.connectTimeout`` and ``crafter.engine.studio.healthCheck.readTimeout`` (200
+   milliseconds each).
+
    An example of how the :ref:`server-config.properties <engine-configuration-files>` would look with configuration to read from an S3 bucket per site
    (which is the most common use case), is the following (values in ``X`` are not displayed since they're sensitive):
 
@@ -309,6 +322,11 @@ Step 2: Configure the Delivery for Serverless Mode
       crafter.engine.s3.accessKey=XXXXXXXXXX
       # AWS secret key
       crafter.engine.s3.secretKey=XXXXXXXXXXXXXXXXXXXX
+
+      # Studio base URL. When set together with the token below, Engine lists sites from Studio.
+      crafter.engine.studio.url=http://localhost:8080/studio
+      # Must match STUDIO_SITE_MANAGEMENT_TOKEN on authoring.
+      crafter.engine.studio.siteManagementToken=XXXXXXXXXXXXXXXXXXXX
 
    |
 

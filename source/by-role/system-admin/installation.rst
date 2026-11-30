@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.5.2
+:last-updated: 4.7.2
 
 .. meta::
    :description: Install CrafterCMS via binary bundles, Docker, or Kubernetes for authoring and delivery environments with system requirements and platform support information.
@@ -552,7 +552,9 @@ If using ``minikube``, pre-pull the Authoring and OpenSearch images to avoid ``c
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/authoring_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:3.3.2
+      ➜  minikube image pull opensearchproject/opensearch:LATEST_OPENSEARCH_VERSION_IN_USE
+
+Remember to replace LATEST_OPENSEARCH_VERSION_IN_USE with the OpenSearch version in use, which is listed in the release notes.
 
 Go to ``kubernetes-deployments/authoring/simple`` then run ``kubectl apply -k .``
 
@@ -663,7 +665,9 @@ If using ``minikube``, pre-pull the Delivery and OpenSearch images to avoid ``co
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/delivery_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:3.3.2
+      ➜  minikube image pull opensearchproject/opensearch:LATEST_OPENSEARCH_VERSION_IN_USE
+
+Remember to replace LATEST_OPENSEARCH_VERSION_IN_USE with the OpenSearch version in use, which is listed in the release notes.
 
 Go to ``kubernetes-deployments/delivery/simple`` then run ``kubectl apply -k .``
 

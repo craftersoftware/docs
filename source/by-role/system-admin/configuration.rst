@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 4.7.2
 
 .. index:: Configuration, Ports, Hostnames, Apache HTTPd, Configure Reverse Proxy
 
@@ -541,13 +541,13 @@ Here are the environment variables used for setting Java JVM options:
       - Default Value
     * - OPENSEARCH_JAVA_OPTS
       - OpenSearch Java options
-      - "-server -Xss1024K -Xmx1G"
+      - "-server -Xss1024K -Xms1G -Xmx1G -Dlog4j2.formatMsgNoLookups=true -XX:-UseBASE64Intrinsics"
     * - DEPLOYER_JAVA_OPTS
       - Deployer Java options
-      - "-server -Xss1024K -Xmx1G"
+      - "-server -Xss1024K -Xmx1G -Dlog4j2.formatMsgNoLookups=true -XX:-UseBASE64Intrinsics"
     * - CATALINA_OPTS
-      - Tomcat options
-      - "-server -Xss1024K -Xms1G -Xmx4G"
+      - Tomcat options. Delivery uses ``-Xmx2G`` instead of ``-Xmx4G``.
+      - "-server -Xss1024K -Xms1G -Xmx4G -Dlog4j2.formatMsgNoLookups=true -XX:-UseBASE64Intrinsics"
 
 See the following for examples using the Java options environment variable:
 
@@ -760,6 +760,14 @@ You must update these per installation and provide these tokens to the status mo
     * - STUDIO_MANAGEMENT_TOKEN
       - Authorization token for Studio
       - defaultManagementToken
+    * - STUDIO_SITE_MANAGEMENT_TOKEN
+
+        .. version_tag::
+            :label: Since
+            :version: 4.7.2
+
+      - Authorization token for listing sites in serverless delivery. Set the same value on Authoring and on Delivery.
+      - defaultSiteManagementToken
     * - ENGINE_MANAGEMENT_TOKEN
       - Authorization token for Engine
       - defaultManagementToken
@@ -767,10 +775,10 @@ You must update these per installation and provide these tokens to the status mo
       - Authorization token for Deployer
       - defaultManagementToken
     * - PROFILE_MANAGEMENT_TOKEN
-      - Authorization token for Profile
+      - Authorization token for Profile |enterpriseOnly|
       - defaultManagementToken
     * - SOCIAL_MANAGEMENT_TOKEN
-      - Authorization token for Social
+      - Authorization token for Social |enterpriseOnly|
       - defaultManagementToken
 
 .. _env-var-profile-access-tokens:
