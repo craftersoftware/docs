@@ -295,8 +295,8 @@ Step 2: Configure the Delivery for Serverless Mode
    sites from S3.
 
    - ``crafter.engine.studio.url``: Studio base URL, including the context path (for example
-     ``http://localhost:8080/studio``). Use ``http`` only when Studio is on the same machine. A remote Studio
-     URL must use ``https``, because Engine sends the management token in a request header.
+     ``http://localhost:8080/studio``). Use ``http`` only for a loopback address (``localhost``, ``127.0.0.1``, or
+     ``::1``). Any other Studio host must use ``https``, because Engine sends the management token in a request header.
    - ``crafter.engine.studio.siteManagementToken``: value of ``STUDIO_SITE_MANAGEMENT_TOKEN``, sent as the
      ``X-Crafter-Management-Token`` header. See :ref:`env-var-management-tokens`
 
@@ -325,7 +325,7 @@ Step 2: Configure the Delivery for Serverless Mode
       crafter.engine.s3.secretKey=XXXXXXXXXXXXXXXXXXXX
 
       # Studio base URL. When set together with the token below, Engine lists sites from Studio.
-      # Use http only for Studio on the same machine. A remote Studio URL must use https.
+      # Use http only for a loopback address (localhost, 127.0.0.1, or ::1). Any other host must use https.
       crafter.engine.studio.url=http://localhost:8080/studio
       # Must match STUDIO_SITE_MANAGEMENT_TOKEN on authoring.
       crafter.engine.studio.siteManagementToken=XXXXXXXXXXXXXXXXXXXX
