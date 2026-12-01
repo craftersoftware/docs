@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.5.2
+:last-updated: 4.7.2
 
 .. meta::
    :description: Install CrafterCMS via binary bundles, Docker, or Kubernetes for authoring and delivery environments with system requirements and platform support information.
@@ -547,12 +547,14 @@ Create the ``craftercms`` namespace if it doesn't exist yet.
       ➜  kubectl create namespace craftercms
       namespace/craftercms created
 
-If using ``minikube``, pre-pull the Authoring and OpenSearch images to avoid ``context deadline exceeded`` errors (change ``CRAFTERCMS_VERSION`` for the actual CrafterCMS version, e.g. 4.5.0).
+If using ``minikube``, pre-pull the Authoring and OpenSearch images to avoid ``context deadline exceeded`` errors
+(change ``CRAFTERCMS_VERSION`` for the actual CrafterCMS version, e.g. 4.5.0 and the ``OPENSEARCH_VERSION``
+with the OpenSearch version in use, which is listed in the release notes, e.g. 3.9.0).
 
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/authoring_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:3.3.2
+      ➜  minikube image pull opensearchproject/opensearch:OPENSEARCH_VERSION
 
 Go to ``kubernetes-deployments/authoring/simple`` then run ``kubectl apply -k .``
 
@@ -658,12 +660,14 @@ Create the ``craftercms`` namespace if it doesn't exist yet.
       ➜  kubectl create namespace craftercms
       namespace/craftercms created
 
-If using ``minikube``, pre-pull the Delivery and OpenSearch images to avoid ``context deadline exceeded`` errors (change ``CRAFTERCMS_VERSION`` for the actual Crafter version, e.g. 4.5.0).
+If using ``minikube``, pre-pull the Delivery and OpenSearch images to avoid ``context deadline exceeded`` errors (change
+``CRAFTERCMS_VERSION`` for the actual Crafter version, e.g. 4.5.0 and the ``OPENSEARCH_VERSION``
+with the OpenSearch version in use, which is listed in the release notes, e.g. 3.9.0).
 
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/delivery_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:3.3.2
+      ➜  minikube image pull opensearchproject/opensearch:OPENSEARCH_VERSION
 
 Go to ``kubernetes-deployments/delivery/simple`` then run ``kubectl apply -k .``
 

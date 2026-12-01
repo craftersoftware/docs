@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 4.7.2
 :orphan:
 
 .. _breaking-changes-4-x:
@@ -20,6 +20,20 @@ before upgrading. Please review the following and apply changes as required:
 - CrafterCMS has upgraded the AWS client library to version 2. |br| This may contain breaking changes that impact custom Java and
   Groovy code. See https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/migration.html for more information
   on the changes in the library that may affect your project/s.
+
+|hr|
+
+.. _breaking-changes-in-craftercms-4-7-2:
+
+------------------------------------
+Breaking Changes in CrafterCMS 4.7.2
+------------------------------------
+* The Docker Compose OpenSearch services now read ``OPENSEARCH_JAVA_OPTS`` instead of ``ES_JAVA_OPTS``. The
+  OpenSearch image does not read ``ES_JAVA_OPTS``, so any value you set there had no effect. If you customized
+  ``ES_JAVA_OPTS`` in your compose files, move those settings to ``OPENSEARCH_JAVA_OPTS``, which now applies.
+
+* The rootless Git SSH server image no longer generates or configures a DSA host key. If you mount a DSA host key,
+  use RSA, ECDSA, or Ed25519 instead.
 
 |hr|
 

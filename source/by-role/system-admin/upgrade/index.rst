@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 4.7.2
 
 .. meta::
    :description: Complete guide to upgrading CrafterCMS on servers, Docker, Kubernetes, and clusters, including search migration to OpenSearch.
@@ -97,6 +97,35 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
    upgrading-server.rst
    upgrading-container.rst
    upgrading-cluster.rst
+
+|hr|
+
+
+.. _upgrade-notes-for-craftercms-4.7.2:
+
+----------------------------------
+Upgrade Notes for CrafterCMS 4.7.2
+----------------------------------
+- Use JDK 21.0.13.1 or later. Older JDK 21 builds have the Base64 intrinsic bug (JDK-8393212). ``crafter.sh`` warns
+  when the detected JDK, or the ``JAVA_HOME`` JDK, is older than 21.0.13.1, but it does not stop CrafterCMS from
+  starting, so an older JDK does not block the upgrade.
+
+  The default ``crafter-setenv.sh`` files in 4.7.2 include ``-XX:-UseBASE64Intrinsics`` in ``CATALINA_OPTS``,
+  ``DEPLOYER_JAVA_OPTS``, and ``OPENSEARCH_JAVA_OPTS``. If you cannot upgrade the JDK yet, keep that flag in your own
+  copy of those settings.
+
+- Studio has a new ``/api/2/management/sites`` API, which serverless delivery can use to list sites from Studio.
+  Existing installations keep working without changes, and the delivery configuration ships with Studio site listing
+  turned off.
+
+  The API is available on every Authoring node, even if you do not use serverless delivery or Studio site listing. It
+  does not require a user session and checks only ``STUDIO_SITE_MANAGEMENT_TOKEN``, whose default value
+  (``defaultSiteManagementToken``) is published in the documentation. Replace the default on Authoring with a value
+  specific to your installation as part of the upgrade, and do not leave the default in place on any Studio that can be
+  reached from outside your trusted network.
+
+  If you use Studio site listing, Delivery must send the same value. See :ref:`env-var-management-tokens` for more
+  information.
 
 |hr|
 
