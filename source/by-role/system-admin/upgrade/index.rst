@@ -114,13 +114,18 @@ Upgrade Notes for CrafterCMS 4.7.2
   ``DEPLOYER_JAVA_OPTS``, and ``OPENSEARCH_JAVA_OPTS``. If you cannot upgrade the JDK yet, keep that flag in your own
   copy of those settings.
 
-- The new ``/api/2/management/sites`` API is used only when serverless delivery lists sites from Studio. Existing
-  installations keep working without changes, and the delivery configuration ships with Studio site listing turned off.
+- Studio has a new ``/api/2/management/sites`` API, which serverless delivery can use to list sites from Studio.
+  Existing installations keep working without changes, and the delivery configuration ships with Studio site listing
+  turned off.
 
-  Before you turn on Studio site listing, replace the default ``STUDIO_SITE_MANAGEMENT_TOKEN``
-  (``defaultSiteManagementToken``) with a value specific to your installation. The endpoint is public and checks only
-  this token, and the default value is published in the documentation. Authoring and Delivery must use the same value.
-  See :ref:`env-var-management-tokens` for more information.
+  The API is available on every Authoring node, even if you do not use serverless delivery or Studio site listing. It
+  does not require a user session and checks only ``STUDIO_SITE_MANAGEMENT_TOKEN``, whose default value
+  (``defaultSiteManagementToken``) is published in the documentation. Replace the default on Authoring with a value
+  specific to your installation as part of the upgrade, and do not leave the default in place on any Studio that can be
+  reached from outside your trusted network.
+
+  If you use Studio site listing, Delivery must send the same value. See :ref:`env-var-management-tokens` for more
+  information.
 
 |hr|
 
