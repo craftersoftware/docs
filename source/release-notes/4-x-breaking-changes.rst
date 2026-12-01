@@ -28,26 +28,6 @@ before upgrading. Please review the following and apply changes as required:
 ------------------------------------
 Breaking Changes in CrafterCMS 4.7.2
 ------------------------------------
-* Use JDK 21.0.13.1 or later. |br| Older JDK 21 builds have the Base64 intrinsic bug (JDK-8393212). ``crafter.sh``
-  warns when the detected JDK, or the ``JAVA_HOME`` JDK, is older than 21.0.13.1, and does not stop CrafterCMS from
-  starting. The Docker images for Tomcat and Deployer now use ``eclipse-temurin:21.0.13.1_2-jdk-alpine``, and so does
-  the Crafter Profile image in Enterprise.
-
-  If you cannot upgrade the JDK yet, keep ``-XX:-UseBASE64Intrinsics`` in ``CATALINA_OPTS``, ``DEPLOYER_JAVA_OPTS``,
-  and ``OPENSEARCH_JAVA_OPTS``. The default ``crafter-setenv.sh`` files in 4.7.2 include the flag. If you maintain your
-  own copy of those files, or set these variables in your own environment, add the flag yourself.
-
-* Studio has a new site management token, ``STUDIO_SITE_MANAGEMENT_TOKEN``, for the ``/api/2/management/sites`` API
-  used by serverless delivery. The default value in ``crafter-setenv.sh`` is ``defaultSiteManagementToken``.
-
-  Replace the default with a value specific to your installation. Authoring and Delivery must use the same value:
-  Authoring sets it as ``studio.configuration.management.siteManagementToken``, and Delivery sends it as
-  ``crafter.engine.studio.siteManagementToken``. If you maintain your own copy of ``crafter-setenv.sh``, add the new
-  variable to Authoring, and to Delivery if you use serverless delivery with Studio site listing. The API is a public
-  URL that is protected only by the token.
-
-  See :ref:`env-var-management-tokens` for more information.
-
 * The Docker Compose OpenSearch services now read ``OPENSEARCH_JAVA_OPTS`` instead of ``ES_JAVA_OPTS``. The
   OpenSearch image does not read ``ES_JAVA_OPTS``, so any value you set there had no effect. If you customized
   ``ES_JAVA_OPTS`` in your compose files, move those settings to ``OPENSEARCH_JAVA_OPTS``, which now applies.

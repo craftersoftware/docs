@@ -547,14 +547,14 @@ Create the ``craftercms`` namespace if it doesn't exist yet.
       ➜  kubectl create namespace craftercms
       namespace/craftercms created
 
-If using ``minikube``, pre-pull the Authoring and OpenSearch images to avoid ``context deadline exceeded`` errors (change ``CRAFTERCMS_VERSION`` for the actual CrafterCMS version, e.g. 4.5.0).
+If using ``minikube``, pre-pull the Authoring and OpenSearch images to avoid ``context deadline exceeded`` errors
+(change ``CRAFTERCMS_VERSION`` for the actual CrafterCMS version, e.g. 4.5.0 and the ``OPENSEARCH_VERSION``
+with the OpenSearch version in use, which is listed in the release notes, e.g. 3.9.0).
 
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/authoring_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:LATEST_OPENSEARCH_VERSION_IN_USE
-
-Remember to replace LATEST_OPENSEARCH_VERSION_IN_USE with the OpenSearch version in use, which is listed in the release notes.
+      ➜  minikube image pull opensearchproject/opensearch:OPENSEARCH_VERSION
 
 Go to ``kubernetes-deployments/authoring/simple`` then run ``kubectl apply -k .``
 
@@ -660,14 +660,14 @@ Create the ``craftercms`` namespace if it doesn't exist yet.
       ➜  kubectl create namespace craftercms
       namespace/craftercms created
 
-If using ``minikube``, pre-pull the Delivery and OpenSearch images to avoid ``context deadline exceeded`` errors (change ``CRAFTERCMS_VERSION`` for the actual Crafter version, e.g. 4.5.0).
+If using ``minikube``, pre-pull the Delivery and OpenSearch images to avoid ``context deadline exceeded`` errors (change
+``CRAFTERCMS_VERSION`` for the actual Crafter version, e.g. 4.5.0 and the ``OPENSEARCH_VERSION``
+with the OpenSearch version in use, which is listed in the release notes, e.g. 3.9.0).
 
    .. code-block:: bash
 
       ➜  minikube image pull craftercms/delivery_tomcat:CRAFTERCMS_VERSION
-      ➜  minikube image pull opensearchproject/opensearch:LATEST_OPENSEARCH_VERSION_IN_USE
-
-Remember to replace LATEST_OPENSEARCH_VERSION_IN_USE with the OpenSearch version in use, which is listed in the release notes.
+      ➜  minikube image pull opensearchproject/opensearch:OPENSEARCH_VERSION
 
 Go to ``kubernetes-deployments/delivery/simple`` then run ``kubectl apply -k .``
 
