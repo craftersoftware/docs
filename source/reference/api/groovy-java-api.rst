@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.1.6
+:last-updated: 4.7.1
 
 .. highlight:: groovy
    :linenothreshold: 5
@@ -143,6 +143,17 @@ You can find the interface for this service at :javadoc_base_url:`Site Item Serv
 
     return result
 
+~~~~~~~~~~~~~~~~~~
+Check Preview Mode
+~~~~~~~~~~~~~~~~~~
+The following code example checks if Engine is running in preview mode:
+
+.. code-block:: groovy
+
+    if (modePreview) {
+        // Preview-only logic
+    }
+
 ^^^^^^^^^^^^^^^
 Other Variables
 ^^^^^^^^^^^^^^^
@@ -176,12 +187,8 @@ CrafterCMS provides the following Java libraries for managing your projects:
      - :javadoc_base_url:`deployer/index.html`
    * - Crafter Engine
      - :javadoc_base_url:`engine/index.html`
-   * - Crafter Profile
-     - :javadoc_base_url:`profile/index.html`
    * - Crafter Search
      - :javadoc_base_url:`search/index.html`
-   * - Crafter Social
-     - :javadoc_base_url:`social/index.html`
    * - Crafter Studio
      - :javadoc_base_url:`studio/index.html`
 
@@ -412,6 +419,8 @@ controller then must be placed in Scripts > controllers > sitemap.groovy. The co
     response.flushBuffer()
 
     return null
+
+See :ref:`page-and-component-controllers` to find out more about page and component scripts and for a walkthrough of querying content in these controller scripts and listing the results in FreeMarker (search and Site Item Service), see :ref:`content-queries-groovy-freemarker`.
 
 |hr|
 

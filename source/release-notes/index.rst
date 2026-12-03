@@ -3,7 +3,7 @@
 
 .. meta::
     :description lang=en:
-        List of CrafterCMS release notes.
+        List of CrafterCMS release notes. The latest version of CrafterCMS (CMS) is listed below.
 
 .. _release-notes:
 
@@ -16,6 +16,7 @@ release's release notes page :ref:`below <other-release-notes>`
 .. note:: CrafterCMS requires Java 21
 
 .. include:: /release-notes/5-0-0.rst
+
 
 .. _other-release-notes:
 
