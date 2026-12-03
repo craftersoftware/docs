@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.2
+:last-updated: 5.0.0
 
 .. meta::
     :description lang=en:
@@ -25,56 +25,11 @@ What's Supported?
       - Commercial Support
       - Latest
 
-    * - `4.7 <https://craftercms.com/download>`__
-      - October 21, 2026
+    * - `5.0 <https://craftercms.com/download>`__
+      - TBD
       - :green:`Active`
       - :green:`Active`
-      - 4.7.2 (November 30, 2026)
-    * - 4.6
-      - September 21, 2026
-      - :maroon:`Ended on October 21, 2026`
-      - :green:`Active`
-      - 4.6.1 (September 29, 2026)
-    * - 4.5
-      - January 23, 2026
-      - :maroon:`Ended on September 21, 2026`
-      - :green:`Active`
-      - 4.5.2 (August 27, 2026)
-    * - 4.4
-      - June 13, 2025
-      - :maroon:`Ended on January 23, 2026`
-      - :green:`Active`
-      - 4.4.8E |enterpriseOnly| (January 12, 2026)
-    * - 4.3
-      - February 21, 2025
-      - :maroon:`Ended on June 13, 2025`
-      - :maroon:`Ended on December 31, 2025`
-      - 4.3.2 (May 20, 2025)
-    * - 4.2
-      - November 13, 2024
-      - :maroon:`Ended on February 21,2025`
-      - :maroon:`Ended on August 31, 2025`
-      - 4.2.2 (January 15, 2025)
-    * - 4.1
-      - June 17, 2023
-      - :maroon:`Ended on November 13, 2024`
-      - :maroon:`Ended on December 31, 2024`
-      - 4.1.9 (November 27, 2024)
-    * - 4.0
-      - May 12, 2022
-      - :maroon:`Ended on June 17, 2023`
-      - :maroon:`Ended on August 31, 2024`
-      - 4.0.7 (July 17, 2023)
-    * - 3.1
-      - May 1, 2019
-      - :maroon:`Ended on May 12, 2022`
-      - :maroon:`Ended on June 30, 2024`
-      - 3.1.31 (September 19, 2023)
-    * - 3.0
-      - August 1, 2017
-      - :maroon:`Ended on May 1, 2019`
-      - :maroon:`Ended on April 30, 2021`
-      - 3.0.27 (June 12, 2020)
+      - 5.0.0 (TBD)
 
 -----------------
 Community Support
