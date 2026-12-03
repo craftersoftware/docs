@@ -88,6 +88,21 @@ Breaking Changes in CrafterCMS 5.0.0
 
   See :ref:`publishing-blacklist` for more information.
 
+- Unused elements are removed from the Project Configuration (``site-config.xml``) |br|
+  Crafter Studio no longer uses the following elements. They are removed from ``site-config.xml`` when a project is
+  upgraded to CrafterCMS 5.0.0, and are no longer included in the built-in blueprints:
+
+  - ``<wem-project>``
+  - ``<site-urls>/<staging-url>``
+  - the ``rootPrefix`` attribute of ``<repository>``
+  - ``<repository>/<folders>``
+  - ``<display-in-widget-patterns>``
+  - the ``previewable-mimetypes`` pattern group under ``<repository>/<patterns>``
+
+  Any custom content nested inside these elements is removed as well. If your project defines sidebar folders in
+  ``<repository>/<folders>``, add a ``PathNavigatorTree`` widget for each folder to the :ref:`User Interface Configuration <user-interface-configuration>`
+  before upgrading. See :ref:`upgrade-notes-for-craftercms-5.0.0` for more information.
+
 - Content type controllers now use the new content lifecycle API |br|
   When upgrading to CrafterCMS version 5.0.0, the Upgrade Manager will compare ``controller.groovy`` to the
   default script from built-in blueprints. If they match, the script will be deleted.

@@ -102,6 +102,36 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
 |hr|
 
 
+.. _upgrade-notes-for-craftercms-5.0.0:
+
+----------------------------------
+Upgrade Notes for CrafterCMS 5.0.0
+----------------------------------
+- Crafter Studio no longer uses some elements of the Project Configuration file (``site-config.xml``). When a project is
+  upgraded to 5.0.0, the Upgrade Manager removes the following elements from it:
+
+  - ``<wem-project>``
+  - ``<site-urls>/<staging-url>``
+  - the ``rootPrefix`` attribute of ``<repository>``
+  - ``<repository>/<folders>``
+  - ``<display-in-widget-patterns>``
+  - the ``previewable-mimetypes`` pattern group under ``<repository>/<patterns>``
+
+  Any custom content nested inside these elements is removed as well. All other custom settings are kept, and the
+  project's ``site-config.xml`` version is updated to ``5.0.0.1``. New projects created from the 5.0.0 blueprints don't
+  include these elements.
+
+- Before upgrading, if your project defines sidebar folders in ``<repository>/<folders>``, add a ``PathNavigatorTree``
+  widget for each folder to the User Interface Configuration (``ui.xml``). Studio doesn't read the ``<folders>`` list in 5.0.0,
+  so the sidebar folders must be defined in the User Interface Configuration. See
+  :ref:`user-interface-configuration` for more information.
+
+- After the upgrade, review the changes to ``site-config.xml`` with ``git diff``, as described in the *Verifying the
+  Upgrade* section above, and confirm that the sidebar still shows the folders you expect.
+
+|hr|
+
+
 .. _upgrade-notes-for-craftercms-4.7.2:
 
 ----------------------------------

@@ -162,6 +162,20 @@ Enhancements
 * To get the content of an item, please use the :base_url:`Get item <_static/api/engine.html#tag/content/operation/getItem>` API. |br|
   `The deprecated Engine REST API Get Descriptor /api/1/site/content_store/descriptor is now removed <https://github.com/craftercms/craftercms/issues/8294>`__.
 
+* `Unused elements are removed from the Project Configuration <https://github.com/craftercms/craftercms/issues/8753>`__ |br|
+  Crafter Studio no longer uses the
+
+  - ``<wem-project>``
+  - ``<site-urls>/<staging-url>``
+  - ``<repository rootPrefix>``
+  - ``<repository>/<folders>``
+  - ``<display-in-widget-patterns>`` and
+  - ``previewable-mimetypes`` pattern group elements
+
+  of ``site-config.xml``. They are removed from the built-in blueprints, and existing projects are cleaned up automatically
+  when they are upgraded. Sidebar folders are configured with ``PathNavigatorTree`` widgets in the :ref:`User Interface Configuration <user-interface-configuration>`.
+  See :ref:`upgrade-notes-for-craftercms-5.0.0` for more information.
+
 """""""""
 Studio UI
 """""""""
