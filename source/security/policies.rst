@@ -1,5 +1,6 @@
 :is-up-to-date: True
 :since-version: 4.0.0
+:last-updated: 4.7.2
 
 .. index:: CrafterCMS Security Policies, Security, Security Policies
 
@@ -20,11 +21,11 @@ code before promoting it to production.
 
 CrafterCMS provides configurable Groovy sandbox controls (based on Jenkins' Groovy Sandbox:
 https://github.com/jenkinsci/groovy-sandbox) to restrict selected script operations. The default
-blacklist blocks known expressions; it is not an exhaustive allowlist and must not be treated as a
-complete isolation boundary for untrusted code. A configurable allowlist can further restrict which
-expressions are permitted, but its effectiveness depends on the configuration and the application's
-other code-execution capabilities. Neither mode replaces role-based access control, code review,
-least-privilege service permissions, or isolation between trust domains.
+denylist (``blacklist`` in configuration) blocks listed expressions. Other expressions may still
+perform sensitive operations. Since 4.5.0, administrators can enable an allowlist (``whitelist``
+in configuration) to permit only listed expressions. Both modes provide defense in depth.
+Use role-based access control, code review, least-privilege service permissions, and isolation
+between trust domains to control who can run code and which resources it can reach.
 
 Enterprises should use separate environments, typically ``Dev`` -> ``QA`` -> ``Prod``, to
 develop and validate code before deployment. CrafterCMS supports this workflow through its underlying

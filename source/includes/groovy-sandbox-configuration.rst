@@ -1,12 +1,11 @@
 Groovy sandbox checks evaluate script operations against the configured expression rules.
-Depending on the installation, a blacklist (blocked expressions), an allowlist (permitted expressions),
-or both may be enabled. If both are enabled, an expression must be allowed by the allowlist and must
-not match the blacklist.
+The default denylist (``blacklist`` in configuration) blocks listed expressions.
+Since 4.5.0, administrators can also enable an allowlist (``whitelist`` in configuration) to permit
+only listed expressions. When both are enabled, the denylist takes precedence.
 
-The default blacklist blocks known disallowed expressions, but cannot be assumed to enumerate every
-way to perform a sensitive operation. It is a defense-in-depth measure, not a complete security
-sandbox for untrusted scripts. An allowlist provides a more restrictive expression policy, but does
-not by itself guarantee isolation from every code-execution capability available to trusted developers.
+The denylist provides defense in depth. Several expressions may perform the same sensitive
+operation, and the denylist blocks only listed expressions. Even with an allowlist, expression
+checks alone cannot isolate untrusted code.
 Only trusted users should be permitted to author or deploy server-side scripts. Apply least privilege
 to the application process and review scripts before deployment.
 
@@ -21,7 +20,7 @@ When an expression is blocked by the enabled rules, an error similar to the foll
 
 The default configuration prioritizes compatibility with existing scripts. Administrators can
 configure an allowlist for stricter expression controls after testing application compatibility.
-Blacklist and allowlist overrides are global and affect all scripts on the server.
+Denylist and allowlist overrides are global and affect all scripts on the server.
 
 .. warning:: Scripts should only operate on validated inputs. Do not expose privileged script
              operations to untrusted user input. Restrict code-authoring and deployment access,
