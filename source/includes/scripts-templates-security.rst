@@ -3,10 +3,17 @@
 
    **Scripts and Templates Security**
 
-   CrafterCMS limits access to services when developing templates or scripts, and sandboxes scripts for security by default. CrafterCMS only allows a small list of services available to use when developing templates or scripts. There are some sites that may require services not included by default. To expose other services, follow the guide :ref:`configure-custom-services`.
+   CrafterCMS restricts access to services exposed to templates and scripts. Additional services can
+   be made available as described in :ref:`configure-custom-services`.
 
-   Scripts are executed in a sandbox that has a blacklist of insecure expressions to prevent code that could compromise the system.
-   There are some cases though where a site requires access to one or more of the blacklisted expressions.
+   Groovy scripts run with configurable sandbox checks. The default blacklist rejects known
+   disallowed expressions, but does not guarantee that every potentially dangerous operation is
+   blocked. The blacklist is not a security boundary for executing untrusted code. Users authorized
+   to develop and deploy server-side scripts must be treated as trusted code authors.
 
-   To override the default script sandbox configuration, follow the guide :ref:`groovy-sandbox-configuration`.
+   For more restrictive expression controls, administrators can configure an allowlist. Review the
+   implications for existing scripts and the deployment-wide scope before enabling it. Neither
+   configuration substitutes for restricting who may deploy code or limiting the permissions of
+   the application process.
 
+   See :ref:`groovy-sandbox-configuration` for configuration details.
