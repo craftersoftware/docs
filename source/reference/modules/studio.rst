@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 5.0.0
 
 .. highlight:: xml
 
@@ -866,6 +866,8 @@ Sample
 ~~~~~~
 Here's a sample Project Configuration file (click on the triangle on the left to expand/collapse):
 
+.. remember to update the link example to version 5.0 before release (currently points to support/4.x)
+
 .. raw:: html
 
    <details>
@@ -879,6 +881,22 @@ Here's a sample Project Configuration file (click on the triangle on the left to
 .. raw:: html
 
    </details>
+
+|
+
+.. note::
+    Starting in CrafterCMS 5.0, the following elements are no longer part of the Project Configuration and are removed
+    automatically when a project is upgraded:
+
+    - ``<wem-project>``
+    - ``<site-urls>/<staging-url>``
+    - ``<repository rootPrefix>``
+    - ``<repository>/<folders>``
+    - ``<display-in-widget-patterns>`` and
+    - the ``previewable-mimetypes`` pattern group
+
+    Sidebar folders are configured in the :ref:`User Interface Configuration <user-interface-configuration>`
+    (``PathNavigatorTree`` widgets). Any custom content nested inside the removed elements is also removed.
 
 |
 
