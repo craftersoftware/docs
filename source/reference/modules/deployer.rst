@@ -1739,7 +1739,7 @@ and add a regex for our ``/site/documents`` folder we created like below:
         <allowed-permissions>
           <permission>content_read</permission>
           <permission>content_write</permission>
-          <permission>content_create</permission>
+          <permission>content_move</permission>
           <permission>folder_create</permission>
           <permission>get_children</permission>
           <permission>content_copy</permission>
