@@ -45,3 +45,12 @@ The path level permissions are defined in the file ``permission-mappings-config.
     * - item_unlock
       - User is permitted to unlock items |br|
         Required when using the API to :base_url:`unlock item by path <_static/api/studio.html#tag/content/operation/itemUnlockByPath>`
+
+.. note::
+   When upgrading, Studio updates the permission mappings of existing projects and the global permission mappings
+   as follows:
+
+   - ``content_move`` is added automatically wherever ``content_write`` was granted
+   - ``content_create`` is removed and nothing is granted in its place. A custom rule that granted ``content_create``
+     but not ``content_write`` no longer allows creating content. Grant ``content_write`` on the paths where users
+     need to create content
