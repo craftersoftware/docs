@@ -51,6 +51,5 @@ The path level permissions are defined in the file ``permission-mappings-config.
    as follows:
 
    - ``content_move`` is added automatically wherever ``content_write`` was granted
-   - ``content_create`` is removed and nothing is granted in its place. A custom rule that granted ``content_create``
-     but not ``content_write`` no longer allows creating content. Grant ``content_write`` on the paths where users
-     need to create content
+   - ``content_create`` is removed and nothing is granted in its place. It never allowed creating content on its own,
+     since creating content already required ``content_write``, so effective access does not change
