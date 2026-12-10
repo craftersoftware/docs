@@ -317,7 +317,8 @@ The descriptor replaces ``getSupportedProperties`` and ``getSupportedConstraints
         <id>text-input</id>
         <name>Text Input</name>
         <description>Single line of text</description>
-        <!-- Data sources only: the interface the data source provides, for example `item`. -->
+        <!-- Data sources only: Type Builder catalog type (often `item` for key/value lists). -->
+        <!-- Runtime modules may also declare `interfaces` such as `options`; those need not be identical. -->
         <!-- <type>item</type> -->
         <sections>
             <id>properties</id>
@@ -736,8 +737,11 @@ The ``form-control`` installation is replaced with a ``preview-app`` installatio
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 A Data Source: ``json-list``
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-This data source loads key/value options from a JSON URL. It provides the ``options`` interface and the ``list``
-capability, so the built-in Dropdown can use it.
+This data source loads key/value options from a JSON URL. At runtime it declares ``interfaces: ['options']`` and the
+``list`` capability (same pattern as built-in modules such as ``key-value-list``). The Type Builder descriptor below
+sets ``<type>item</type>`` — that catalog type is what Studio uses for built-in key/value data sources, and it is
+what makes the data source selectable by the Dropdown in the Type Builder. Dropdown also accepts ``options`` at
+runtime, so the two values are related but not required to be the same string.
 
 .. code-block:: js
     :linenos:
@@ -779,8 +783,9 @@ capability, so the built-in Dropdown can use it.
         }
     };
 
-Its plugin descriptor uses a ``preview-app`` installation that adds a ``dataSource`` entry.
-``<type>item</type>`` in the Type Builder descriptor makes it selectable by the Dropdown:
+Its plugin descriptor uses a ``preview-app`` installation that adds a ``dataSource`` entry. Keep
+``interfaces: ['options']`` on the module and ``<type>item</type>`` in the Type Builder descriptor, matching
+Studio's built-in key/value data sources:
 
 .. code-block:: yaml
     :linenos:

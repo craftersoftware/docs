@@ -1431,7 +1431,9 @@ receive resolved ``dataSources`` from the host.
 
 |
 
-Example ``json-list`` data source (loads key/value options from a JSON URL for the built-in Dropdown):
+Example ``json-list`` data source (loads key/value options from a JSON URL for the built-in Dropdown). At runtime
+the module declares ``interfaces: ['options']``; the Type Builder descriptor uses ``<type>item</type>`` — the same
+split Studio uses for built-in key/value data sources such as ``key-value-list``:
 
 .. code-block:: js
    :linenos:
@@ -1473,7 +1475,7 @@ Example ``json-list`` data source (loads key/value options from a JSON URL for t
        }
    };
 
-Auto-wire into the Type Builder (``<type>item</type>`` in the descriptor makes it selectable by Dropdown):
+Auto-wire into the Type Builder (descriptor ``type`` stays ``item``; runtime ``interfaces`` stays ``['options']``):
 
 .. code-block:: yaml
    :linenos:
