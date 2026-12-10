@@ -1,24 +1,31 @@
 :is-up-to-date: True
-:last-updated: 4.5.2
+:last-updated: 5.0.0
 
-.. index:: Crafter Studio UI Plugin Examples, Studio Plugins, Plugins
+.. index:: Crafter Studio UI Plugin Examples, Studio Plugins, Plugins, PluginDescriptor
 
 .. meta::
-   :description: Step-by-step examples of creating Crafter Studio plugins — UI widgets, Form Engine controls, and Form Engine data sources — including auto-wiring and installation with crafter-cli.
-   :keywords: Studio plugin, UI plugin, form control plugin, form data source plugin, sidebar, Experience Builder, toolbar, dashboard, project tools, navigation menu, CrafterCMS, Crafter Studio, craftercms-plugin.yaml
+   :description: Step-by-step examples of creating Crafter Studio UI widget plugins with PluginDescriptor and ES modules, covering Sidebar, Experience Builder, Toolbar, Dashboard, Project Tools, Navigation Menu, and translations.
+   :keywords: Studio plugin, UI plugin, PluginDescriptor, ES module, ESM, sidebar, Experience Builder, toolbar, dashboard, project tools, navigation menu, CrafterCMS, Crafter Studio, craftercms-plugin.yaml
 
 .. _plugin-ui-example:
 
-================================
+==============================
 Crafter Studio Plugin Examples
-================================
-Crafter Studio supports several types of authoring plugins. **UI widget plugins** add React components to
-extension points in the Studio interface. **Form Engine control plugins** add custom input controls to content
-types. **Form Engine data source plugins** add custom data pickers that controls use to retrieve content.
+==============================
+Crafter Studio **UI widget plugins** add React components to extension points in the Studio interface
+(Sidebar, Experience Builder, Toolbar, Dashboard, Project Tools, Navigation Menu, and more). Each plugin
+ships as an ES module whose default export is a ``PluginDescriptor``: Studio loads the file and registers
+the widgets (and optional locales, scripts, and stylesheets) the descriptor declares.
 
-This article walks through creating each type of plugin and wiring it into Studio.
+Form Engine **control** and **data source** plugins use the same ``PluginDescriptor`` / ES module loading
+model in Forms Engine 2 (FE2), but they contribute ``controls`` and ``dataSources`` instead of (or in
+addition to) ``widgets``. This page covers UI extension points only. For FE2 form control and data source
+plugins — including migrating FE1 plugins — see :ref:`upgrading-forms-engine-plugins`.
 
-Here's a list of the plugin examples described in this article:
+This article walks through creating a UI widget plugin, wiring it into the User Interface Configuration,
+and positioning it at each Studio extension point.
+
+Here's a list of the UI plugin examples described in this article:
 
 .. list-table::
    :header-rows: 1
@@ -47,13 +54,14 @@ Here's a list of the plugin examples described in this article:
      - A tile in the Navigation Menu (Launcher)
    * - :ref:`Translations <plugin-translations-example>`
      - ``library``
-     - Overriding the translations for the example placeholder text in the `Activity` widget in the Dashboard
-   * - :ref:`Form Engine Control <building-plugins-controls>`
-     - ``control``
-     - A control in the Content Type Editor
-   * - :ref:`Form Engine Data Source <building-plugins-form-ds>`
-     - ``datasource``
-     - A data source in the Content Type Editor
+     - Overriding translations (for example, placeholder text in the Dashboard Activity widget)
+
+Live sample UI plugin source — including a TypeScript / Rollup component library that exports a
+``PluginDescriptor`` — is in the
+`authoring-ui-plugin-examples <https://github.com/craftercms/authoring-ui-plugin-examples>`__
+repository (see ``examples/component-library``). The location sections below keep the historical docs
+anchors (``plugin-sidebar-example``, and so on) and show how to position a widget; they are not separate
+GitHub packages.
 
 All the examples below use a project called ``My Editorial`` created using the **Website Editorial** blueprint.
 
@@ -71,7 +79,7 @@ Creating Your Studio UI Widget Plugin
 Here are the steps for creating your Studio UI widget plugin:
 
 #. Create the folder structure
-#. Create the plugin's JavaScript file
+#. Create the plugin's JavaScript file (``PluginDescriptor`` ES module)
 #. Auto-wire the plugin
 #. Install the plugin
 #. See it in action
@@ -91,12 +99,58 @@ section for your target location.
    location's section below for the exact ``CATEGORY``/``NAME`` and a concrete tree.
 
 #. **Create the plugin's JavaScript file.** |br|
-   Follow the instructions in the plugin example
-   `here <https://github.com/craftercms/authoring-ui-plugin-examples/tree/master/examples/component-library>`__,
-   which will generate the ``index.js`` file.
+   Studio loads the plugin file as an **ES module**. The file must ``export default`` a
+   ``PluginDescriptor`` object. Studio registers whatever the descriptor declares; plugins do not
+   call a register API themselves.
 
-   Inside the ``{NAME}`` folder, create two empty files, ``index.css`` and ``script.js``, and place the
-   ``index.js`` file in it.
+   A ``PluginDescriptor`` for UI widgets looks like this (TypeScript shape from
+   ``@craftercms/studio-ui``; a plain JavaScript object with the same fields is fine at runtime):
+
+   .. code-block:: js
+      :linenos:
+      :caption: *PluginDescriptor (UI widgets)*
+
+      // Built with a toolchain (see authoring-ui-plugin-examples/examples/component-library),
+      // or authored as a small ESM file that uses craftercms.libs at runtime.
+      const plugin = {
+        id: 'org.craftercms.examples.componentLibrary',
+        locales: {
+          // Optional: message catalogs keyed by locale code
+          // en: { ... },
+          // es: { ... }
+        },
+        widgets: {
+          // Keys must match the widget id used in User Interface Configuration (ui.xml)
+          'org.craftercms.examples.vanilla': Vanilla,
+          'org.craftercms.examples.projectsView': ProjectsView,
+          'org.craftercms.examples.viewProjectsPanelButton': ViewProjectsPanelButton
+        },
+        scripts: [
+          // Optional: extra scripts to load into the Studio runtime
+          // 'script.js'
+          // { src: 'https://example.com/lib.js', integrity: '...', crossorigin: 'anonymous' }
+        ],
+        stylesheets: [
+          // Optional: stylesheets next to the plugin file, or remote URLs
+          // 'index.css'
+        ]
+      };
+
+      export default plugin;
+
+   Important points:
+
+   * ``id`` is the stable plugin identity Studio uses in the registry.
+   * Each key under ``widgets`` is a widget id. The ``<widget id="...">`` entry in User Interface
+     Configuration must use the same id, and the nested ``<plugin .../>`` locator points at the
+     ES module file that exports this descriptor.
+   * Prefer Studio-provided libraries on ``craftercms.libs`` (React, Material UI, React Intl, and
+     others) instead of bundling a second copy of React. See :ref:`plugins-authoring` for the
+     ``window.craftercms`` namespaces available at runtime.
+   * For a full build that produces ``index.js`` (Rollup, TypeScript, i18n), follow the
+     `component-library example <https://github.com/craftercms/authoring-ui-plugin-examples/tree/master/examples/component-library>`__.
+     After building, place ``index.js`` (and optional ``index.css`` / ``script.js`` if you reference
+     them) under the ``{NAME}`` folder in your plugin package.
 
 #. **Auto-wire the plugin.** |br|
    To have the plugin automatically wired into the corresponding configuration file
@@ -106,7 +160,8 @@ section for your target location.
 
    .. note::
       Remember to use the same value used in ``plugin.id`` (found at the top of the descriptor file) for the
-      ``installation`` section plugin id.
+      ``installation`` section plugin id. The widget id in the installation block must match a key in the
+      plugin file's ``widgets`` map.
 
    See :ref:`here <plugin-descriptor-auto-wiring>` for more information on how auto-wiring works and what each
    field in the ``installation`` block means.
@@ -138,6 +193,8 @@ Positioning the Widget in the UI
 Each section below provides the location-specific pieces for :ref:`the process above <plugin-ui-example-process>`:
 the plugin ``type``, the directory structure, the ``installation`` auto-wiring block, where to see the widget
 in action, and the resulting section in the User Interface Configuration file after installation.
+Whatever widget id you put in the installation block (and in ``ui.xml``) must also be a key in your
+plugin file's ``widgets`` map.
 
 .. _plugin-sidebar-example:
 
@@ -1105,646 +1162,22 @@ Here's the auto-wired section in the configuration after installing the plugin:
 
 |hr|
 
------------------------------------
-Form Engine Control and Data Source
------------------------------------
-Crafter Studio allows plugins for Form Engine controls and data sources through the ``getPluginFile`` API found
-:base_url:`here <_static/api/studio.html#tag/plugin/operation/getPluginFile>`.
+---------------------------------------------
+Form Engine Control and Data Source Plugins
+---------------------------------------------
+Form Engine control and data source plugins are not covered on this page.
 
-.. image:: /_static/images/content-model/create-content-type-2.webp
-   :width: 75 %
-   :alt: Content Type Editor
-   :align: center
+In CrafterCMS 5.0, Forms Engine 2 (FE2) loads those plugins as ES modules that ``export default`` a
+``PluginDescriptor`` with ``controls`` and/or ``dataSources`` (the same descriptor type UI widgets use for
+``widgets``). FE1 plugins that registered with ``CStudioAuthoring.Module.moduleLoaded`` do not load in FE2.
 
-|
-
-Form Engine **controls** (#4 in the image above) are UX elements that help authors capture and edit content and
-metadata properties. Form Engine **data sources** (#5) are swappable components that controls delegate to for
-retrieving the content authors select. Controls should be written independently of the data they capture so they
-can be reused across a wide range of data sets.
-
-The process for creating and installing a Form Engine plugin is the same for controls and data sources:
-
-#. Create the folder structure and ``craftercms-plugin.yaml`` descriptor file
-#. Implement the JavaScript interface in ``main.js``
-#. Add an ``installation`` block to auto-wire the plugin
-#. Install the plugin with ``crafter-cli copy-plugin``
-#. Verify the plugin in the Content Type Editor
-
-The only differences are the JavaScript interface, directory ``CATEGORY`` (``control`` vs ``datasource``),
-``installation`` block, and the section of ``site-config-tools.xml`` where the plugin is registered. Both are
-covered below.
+For FE2 control and data source plugins, Type Builder registration, marketplace installs, and migrating
+existing FE1 plugins, see :ref:`upgrading-forms-engine-plugins`.
 
 .. _building-plugins-controls:
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-Form Engine Control Plugin
-^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-"""""""""""""""""
-What is a Control
-"""""""""""""""""
-A form control is a UX element to help authors capture and edit content and metadata properties.
-Crafter Studio form controls should be written in a way that makes them independent of the data they allow the user to select so that they can be (re)used across a wide range of data sets.
-
-Out of the box controls are:
-
-.. include:: /includes/form-controls/list-form-controls.rst
-
-"""""""""""""""""""""""""""""""""""""""
-The anatomy of a Control Project Plugin
-"""""""""""""""""""""""""""""""""""""""
-Form Engine Control consist of (at a minimum)
-
-* A single JavaScript file which implements the control interface.
-
-    * The JS file name and the control name in the configuration does not need to be the same. The JS file name can be any meaningful name, different from the control name in the configuration.
-
-* Configuration in a Crafter Studio project to make that control available for use
-
-.. _control-interface:
-
-"""""""""""""""""
-Control Interface
-"""""""""""""""""
-.. code-block:: javascript
-    :linenos:
-
-    /**
-     * Constructor: Where .X is substituted with your class name
-     * ID is the variable name
-     * FORM is the form object
-     * OWNER is the parent section/form
-     * PROPERTIES is the collection of configured property values
-     * CONSTRAINTS is the collection of configured constraint values
-     * READONLY is a true/false flag indicating re-only mode
-     */
-    CStudioForms.Controls.X = CStudioForms.Controls.X ||
-    function(id, form, owner, properties, constraints, readonly)  { }
-
-    YAHOO.extend(CStudioForms.Controls.X, CStudioForms.CStudioFormField, {
-
-      /**
-       * Return a user friendly name for the control (will show up in content type builder UX)
-       */
-      getLabel: function() { },
-
-      /**
-       * method is called by the engine when the value of the control is changed
-       */
-      _onChange: function(evt, obj) { },
-
-      /**
-       * method is called by the engine to invoke the control to render. The control is responsible for creating and managing its own HTML.
-       * CONFIG is a structure containing the form definition and other control configuration
-       * CONTAINER EL is the containing element the control is to render in to.
-       */
-      render: function(config, containerEl) { },
-
-       /**
-        * returns the current value of the control
-        */
-       getValue: function() { },
-
-       /**
-        * sets the value of the control
-        */
-       setValue: function(value) { },
-
-       /**
-        * return a string that represents the kind of control (this is the same as the file name)
-        */
-       getName: function() {  },
-
-       /**
-        * return a list of properties supported by the control.
-        * properties is an array of objects with the following structure { label: "", name: "", type: "" }
-        */
-       getSupportedProperties: function() { },
-
-       /**
-        * return a list of constraints supported by the control.
-        * constraints is an array of objects with the following structure { label: "", name: "", type: "" }
-        */
-       getSupportedConstraints: function() { }
-    });
-
-.. _plugin-directory-structure:
-
-""""""""""""""""""""""""""""""""""""
-Control Plugin Directory and Example
-""""""""""""""""""""""""""""""""""""
-When creating control plugins, the JS file goes in the following location:
-
-``authoring/static-assets/plugins/{yourPluginId}/control/{yourPluginName}/JS_FILE.js``
-
-where **{yourPluginName}** is the name of the form engine control plugin and **JS_FILE.js** is the JavaScript
-file containing the control interface implementation.
-
-Let's take a look at an example of a control plugin. We will be adding a control named ``text-input`` to
-``My Editorial``.
-
-For this example, the ``plugin.id`` is ``org.craftercms.plugin.excontrol``, the ``CATEGORY`` is ``control``,
-the ``NAME`` is ``text-input``, and the JS file is ``main.js``.
-
-.. code-block:: text
-   :caption: *Form Engine Control Plugin Directory Structure*
-
-   <plugin-folder>/
-     craftercms-plugin.yaml
-     authoring/
-       static-assets/
-         plugins/
-           org/
-             craftercms/
-               plugin/
-                 excontrol/
-                   control/
-                     text-input/
-                       main.js
-
-|
-
-For our example, the ``<plugin-folder>`` is located here: ``/users/myuser/myplugins/form-control-plugin``
-
-In the JS file, please note that the ``CStudioAuthoring.Module`` is required and that the prefix for
-``CStudioAuthoring.Module.moduleLoaded`` must be the name of the control. For our example, the prefix is
-``text-input`` as shown in the example.
-
-.. code-block:: js
-    :linenos:
-    :emphasize-lines: 51
-    :caption: *authoring/static-assets/plugins/org/craftercms/plugin/excontrol/control/text-input/main.js*
-
-    CStudioForms.Controls.textInput = CStudioForms.Controls.textInput ||
-    function(id, form, owner, properties, constraints, readonly)  {
-    	this.owner = owner;
-    	this.owner.registerField(this);
-    	this.errors = [];
-    	this.properties = properties;
-    	this.constraints = constraints;
-    	this.inputEl = null;
-    	this.patternErrEl = null;
-    	this.countEl = null;
-    	this.required = false;
-    	this.value = "_not-set";
-    	this.form = form;
-    	this.id = id;
-    	this.readonly = readonly;
-
-    	return this;
-    }
-
-    YAHOO.extend(CStudioForms.Controls.textInput, CStudioForms.CStudioFormField, {
-
-        getLabel: function() {
-            return CMgs.format(langBundle, "Text Input");
-        },
-        .
-        .
-        .
-
-        getName: function() {
-    	    	return "text-input";
-        },
-
-        getSupportedProperties: function() {
-    	    return [
-    		    { label: CMgs.format(langBundle, "displaySize"), name: "size", type: "int", defaultValue: "50" },
-    		    { label: CMgs.format(langBundle, "maxLength"), name: "maxlength", type: "int",  defaultValue: "50" },
-    		    { label: CMgs.format(langBundle, "readonly"), name: "readonly", type: "boolean" },
-    		    { label: "Tokenize for Indexing", name: "tokenize", type: "boolean",  defaultValue: "false" }
-    	    ];
-        },
-
-        getSupportedConstraints: function() {
-    	    return [
-    		    { label: CMgs.format(langBundle, "required"), name: "required", type: "boolean" },
-    		    { label: CMgs.format(langBundle, "matchPattern"), name: "pattern", type: "string" },
-    	    ];
-        }
-
-    });
-
-    CStudioAuthoring.Module.moduleLoaded("text-input", CStudioForms.Controls.textInput);
-
-|
-
-Here's the complete example form control plugin file for the ``text-input`` control (click on the triangle on the left to expand/collapse):
-
-.. raw:: html
-
-   <details>
-   <summary><a>Sample form control plugin file "main.js".</a></summary>
-
-.. literalinclude:: /_static/code/plugins/control/main.js
-    :language: js
-    :linenos:
-
-.. raw:: html
-
-   </details>
-
-|
-
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-Saving additional form control elements to XML
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-To save additional elements from your form control into the XML content, call ``registerDynamicField`` from the form when initializing the form control. When ``updateField`` is called, your element will be saved into the XML content.
-
- .. code-block:: js
-
-    this.form.registerDynamicField(this.timezoneId);
-
-|
-
-See `here <https://github.com/craftersoftware/craftercms/blob/support/4.x/studio-ui/static-assets/components/cstudio-forms/controls/date-time.js#L881>`__ for an example of calling ``registerDynamicField`` in the date-time form control code.
-
-.. _configure-descriptor-file-for-autowiring:
-
-"""""""""""""""""""""""""""""""""""""""""""
-Auto-wiring and Installing a Control Plugin
-"""""""""""""""""""""""""""""""""""""""""""
-To setup our form control to be automatically wired in the corresponding configuration file in Studio (which for a form control, is the Project Config Tools Configuration file) during the installation, add the following to your ``craftercms-plugin.yaml`` descriptor file:
-
-.. code-block:: yaml
-   :linenos:
-   :caption: *craftercms-plugin.yaml*
-
-   installation:
-    - type: form-control
-      elementXpath: //control/plugin[pluginId='org.craftercms.plugin.excontrol']
-      element:
-        name: control
-        children:
-          - name: plugin
-            children:
-              - name: pluginId
-                value: org.craftercms.plugin.excontrol
-              - name: type
-                value: control
-              - name: name
-                value: text-input
-              - name: filename
-                value: main.js
-          - name: icon
-            children:
-              - name: class
-                value: fa-pencil-square-o
-
-|
-
-See :ref:`CrafterCMS Plugin Descriptor <plugin-descriptor-file>` for more information on setting up automatic wiring of your plugin in Studio.
-
-After placing your JS file, the plugin may now be installed for testing/debugging using the ``crafter-cli`` command ``copy-plugin``.
-
-When running a ``crafter-cli`` command, the connection to CrafterCMS needs to be setup via the :ref:`add-environment <crafter-cli-add-environment>` command. Once the connection has been established, we can now install the plugin to the project ``my-editorial`` by running the following:
-
-   .. code-block:: bash
-
-       ./crafter-cli copy-plugin -e local -s my-editorial --path /users/myuser/myplugins/form-control-plugin
-
-   |
-
-Let's take a look at the auto-wiring performed during installation of the plugin. Form controls are setup in the ``site-config-tools.xml`` file.
-
-The items we setup in the descriptor file for auto-wiring :ref:`above <configure-descriptor-file-for-autowiring>` should now be in the ``Project Config Tools`` configuration file, which can be accessed by opening the ``Sidebar``, then clicking on |projectTools| -> ``Configuration`` -> ``Project Config Tools``
-
-**Location (In Repository) SITENAME/config/studio/administration/site-config-tools.xml**
-
-.. code-block:: xml
-    :linenos:
-    :emphasize-lines: 10-18
-
-    <controls>
-        <control>
-            <name>auto-filename</name>
-            .
-            .
-        </control>
-        .
-        .
-        <control>
-            <plugin>
-                <pluginId>org.craftercms.plugin.excontrol</pluginId>
-                <type>control</type>
-                <name>text-input</name>
-                <filename>main.js</filename>
-            </plugin>
-            <icon>
-                <class>fa-pencil-square-o</class>
-            </icon>
-        </control>
-    </controls>
-
-|
-
-Here's our plugin control added to the list of controls in content types:
-
-.. image:: /_static/images/form-controls/control-plugin-added.webp
-    :width: 50 %
-    :alt: Form Engine Control Project Plugin Added to Content Type
-    :align: center
-
-|
-
 .. _building-plugins-form-ds:
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-Form Engine Data Source Plugin
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-
-"""""""""""""""""""""
-What is a Data Source
-"""""""""""""""""""""
-Crafter Studio form controls should be written in a way that makes them independent of the data they allow the user to select so that they can be (re)used across a wide range of data sets. To accomplish this objective we use a data source pattern where by the form control widget code is concerned with rendering and facilitating the data capture/selection process but delegates the retrieval of the content to a separate swappable component interface known as a data source.
-
-Out of the box data sources are:
-
-.. include:: /includes/form-sources/list-form-sources.rst
-
-"""""""""""""""""""""""""""""""""""""""""""
-The anatomy of a Data Source Project Plugin
-"""""""""""""""""""""""""""""""""""""""""""
-Data Sources consist of (at a minimum)
-
-* A single JavaScript file which implements the data source interface.
-
-    * The JS file name and the data source name in the configuration does not need to be the same. The JS file name can be any meaningful name, different from the data source name in the configuration.
-
-* Configuration in a Crafter Studio project to make that data source available for use.
-
-.. _data-source-interface:
-
-"""""""""""""""""""""
-Data Source Interface
-"""""""""""""""""""""
-.. code-block:: javascript
-    :linenos:
-
-    /**
-     * Constructor: Where .X is substituted with your class name
-     */
-    CStudioForms.Datasources.X = CStudioForms.Datasources.X ||
-    function(id, form, properties, constraints)  {
-    }
-
-    /**
-     * Extension of the base class
-     */
-    YAHOO.extend(CStudioForms.Datasources.X, CStudioForms.CStudioFormDatasource, {
-
-    	/**
-         * Return a user friendly name for the data source (will show up in content type builder UX
-         */
-    	getLabel: function() {  },
-
-    	/**
-    	 * return a string that represents the type of data returned by the data source
-    	 * This is often of type "item"
-    	 */
-    	getInterface: function() { },
-
-    	/**
-    	 * return a string that represents the kind of data source (this is the same as the file name)
-    	 */
-        getName: function() { },
-
-    	/**
-    	 * return a list of properties supported by the data source.
-    	 * properties is an array of objects with the following structure { label: "", name: "", type: "" }
-    	 */
-    	getSupportedProperties: function() { },
-
-    	/**
-    	 * method responsible for getting the actual values. Caller must pass callback which meets interface:
-    	 * { success: function(list) {}, failure: function(exception) }
-    	 */
-    	getList: function(cb) { }
-    });
-
-.. _plugin-ds-directory-structure:
-
-""""""""""""""""""""""""""""""""""""""""
-Data Source Plugin Directory and Example
-""""""""""""""""""""""""""""""""""""""""
-When creating data source plugins, the JS file goes in the following location:
-
-``authoring/static-assets/plugins/{yourPluginId}/datasource/{yourPluginName}/JS_FILE.js``
-
-where **{yourPluginName}** is the name of the form engine data source plugin and **JS_FILE.js** is the
-JavaScript file containing the data source interface implementation.
-
-Let's take a look at an example of a data source plugin. We will be adding a data source named ``parent-content``.
-
-For this example, the ``plugin.id`` is ``org.craftercms.plugin.examples``, the ``CATEGORY`` is ``datasource``,
-the ``NAME`` is ``parent-content``, and the JS file is ``main.js``.
-
-.. code-block:: text
-   :caption: *Form Engine Data Source Plugin Directory Structure*
-
-   <plugin-folder>/
-     craftercms-plugin.yaml
-     authoring/
-       static-assets/
-         plugins/
-           org/
-             craftercms/
-               plugin/
-                 examples/
-                   datasource/
-                     parent-content/
-                       main.js
-
-|
-
-For our example, the ``<plugin-folder>`` is located here: ``/users/myuser/myplugins/form-datasource-plugin``
-
-In the JS file, please note that the ``CStudioAuthoring.Module`` is required and that the prefix for
-``CStudioAuthoring.Module.moduleLoaded`` must be the name of the data source. For our example, the prefix is
-``parent-content`` as shown in the example.
-
-.. code-block:: js
-    :linenos:
-    :emphasize-lines: 73
-    :caption: *authoring/static-assets/plugins/org/craftercms/plugin/examples/datasource/parent-content/main.js*
-
-    CStudioForms.Datasources.ParentContent= CStudioForms.Datasources.ParentContent ||
-    function(id, form, properties, constraints)  {
-       	this.id = id;
-       	this.form = form;
-       	this.properties = properties;
-       	this.constraints = constraints;
-    	this.selectItemsCount = -1;
-    	this.type = "";
-        this.defaultEnableCreateNew = true;
-        this.defaultEnableBrowseExisting = true;
-        this.countOptions = 0;
-
-       	for(var i=0; i<properties.length; i++) {
-       		if(properties[i].name == "repoPath") {
-     			this.repoPath = properties[i].value;
-       		}
-       		if(properties[i].name == "browsePath") {
-     			this.browsePath = properties[i].value;
-       		}
-
-    		if(properties[i].name == "type"){
-    			this.type = (Array.isArray(properties[i].value))?"":properties[i].value;
-    		}
-
-            if(properties[i].name === "enableCreateNew"){
-                this.enableCreateNew = properties[i].value === "true" ? true : false;
-                this.defaultEnableCreateNew = false;
-                properties[i].value === "true" ? this.countOptions ++ : null;
-            }
-
-            if(properties[i].name === "enableBrowseExisting"){
-                this.enableBrowseExisting = properties[i].value === "true" ? true : false;
-                this.defaultEnableBrowseExisting = false;
-                properties[i].value === "true" ? this.countOptions ++ : null;
-            }
-       	}
-
-        if(this.defaultEnableCreateNew){
-            this.countOptions ++;
-        }
-        if(this.defaultEnableBrowseExisting){
-            this.countOptions ++;
-        }
-
-    	return this;
-    }
-
-    YAHOO.extend(CStudioForms.Datasources.ParentContent, CStudioForms.CStudioFormDatasource, {
-        .
-        .
-        .
-        getName: function() {
-    		return "parent-content";
-    	},
-
-    	getSupportedProperties: function() {
-    		return [
-                { label: CMgs.format(langBundle, "Enable Create New"), name: "enableCreateNew", type: "boolean", defaultValue: "true"  },
-                { label: CMgs.format(langBundle, "Enable Browse Existing"), name: "enableBrowseExisting", type: "boolean", defaultValue: "true" },
-    			{ label: CMgs.format(langBundle, "repositoryPath"), name: "repoPath", type: "string" },
-    			{ label: CMgs.format(langBundle, "browsePath"), name: "browsePath", type: "string" },
-    			{ label: CMgs.format(langBundle, "defaultType"), name: "type", type: "string" }
-    		];
-    	},
-
-    	getSupportedConstraints: function() {
-    		return [
-    		];
-    	}
-
-    });
-
-    CStudioAuthoring.Module.moduleLoaded("parent-content", CStudioForms.Datasources.ParentContent);
-
-|
-
-Here's the complete example form data source plugin file for the ``parent-content`` data source (click on the triangle on the left to expand/collapse):
-
-.. raw:: html
-
-   <details>
-   <summary><a>Sample form data source plugin file "main.js".</a></summary>
-
-.. literalinclude:: /_static/code/plugins/datasource/main.js
-   :language: js
-   :linenos:
-
-.. raw:: html
-
-   </details>
-
-|
-
-.. _configure-descriptor-file-for-autowiring-datasource:
-
-"""""""""""""""""""""""""""""""""""""""""""""""
-Auto-wiring and Installing a Data Source Plugin
-"""""""""""""""""""""""""""""""""""""""""""""""
-To setup our form data source to be automatically wired in the corresponding configuration file in Studio (which for a form data source, is the Project Config Tools Configuration file) during the installation, add the following to your ``craftercms-plugin.yaml`` descriptor file:
-
-.. code-block:: yaml
-   :linenos:
-   :caption: *craftercms-plugin.yaml*
-
-   installation:
-    - type: form-datasource
-      elementXpath: //datasource/plugin[pluginId='org.craftercms.plugin.examples']
-      element:
-        name: datasource
-        children:
-          - name: plugin
-            children:
-              - name: pluginId
-                value: org.craftercms.plugin.examples
-              - name: type
-                value: datasource
-              - name: name
-                value: parent-content
-              - name: filename
-                value: main.js
-          - name: icon
-            children:
-              - name: class
-                value: fa-pencil-square-o
-
-|
-
-See :ref:`CrafterCMS Plugin Descriptor <plugin-descriptor-file>` for more information on setting up automatic wiring of your plugin in Studio.
-
-After placing your JS file, the plugin may now be installed for testing/debugging using the ``crafter-cli`` command ``copy-plugin``.
-
-When running a ``crafter-cli`` command, the connection to CrafterCMS needs to be setup via the :ref:`add-environment <crafter-cli-add-environment>` command. Once the connection has been established, we can now install the plugin to the project ``my-editorial`` by running the following:
-
-   .. code-block:: bash
-
-       ./crafter-cli copy-plugin -e local -s my-editorial --path /users/myuser/myplugins/form-datasource-plugin
-
-   |
-
-Let's take a look at the auto-wiring performed during installation of the plugin. Form data sources are setup in the ``site-config-tools.xml`` file.
-
-The items we setup in the descriptor file for auto-wiring :ref:`above <configure-descriptor-file-for-autowiring-datasource>` should now be in the ``Project Config Tools`` configuration file, which can be accessed by opening the ``Sidebar``, then clicking on |projectTools| -> ``Configuration`` -> ``Project Config Tools``
-
-**Location (In Repository) SITENAME/config/studio/administration/site-config-tools.xml**
-
-.. code-block:: xml
-    :linenos:
-    :emphasize-lines: 10,11,12,13,14,15
-
-    <datasources>
-        <datasource>
-            <name>img-desktop-upload</name>
-            .
-            .
-        </datasource>
-        .
-        .
-        <datasource>
-            <plugin>
-                <pluginId>org.craftercms.plugin.examples</pluginId>
-                <type>datasource</type>
-                <name>parent-content</name>
-                <filename>main.js</filename>
-            </plugin>
-            <icon>
-                <class>fa-users</class>
-            </icon>
-        </datasource>
-    </datasources>
-
-|
-
-Here's our plugin data source added to the list of data sources in content types:
-
-.. image:: /_static/images/form-sources/datasource-plugin-added.webp
-    :width: 50 %
-    :alt: Form Engine Data Source Project Plugin Added to Content Type
-    :align: center
-
+The ``building-plugins-controls`` and ``building-plugins-form-ds`` anchors are preserved for existing
+cross-references. They previously pointed at FE1 control and data source walkthroughs; use
+:ref:`upgrading-forms-engine-plugins` for current FE2 guidance.
