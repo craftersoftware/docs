@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.2
+:last-updated: 5.0.0
 
 .. meta::
    :description: Complete guide to upgrading CrafterCMS on servers, Docker, Kubernetes, and clusters, including search migration to OpenSearch.
@@ -13,6 +13,8 @@ Upgrading CrafterCMS
 This section details the steps required to upgrade your CrafterCMS install.
 The following CrafterCMS versions are able to upgrade to the latest release:
 
+.. remember to update the table before release
+
 .. list-table::
 
     * - **4.7**
@@ -23,7 +25,6 @@ The following CrafterCMS versions are able to upgrade to the latest release:
       - **4.2**
       - **4.1**
       - **4.0**
-      - **3.1**
     * - All
       - All
       - All
@@ -97,6 +98,36 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
    upgrading-server.rst
    upgrading-container.rst
    upgrading-cluster.rst
+
+|hr|
+
+
+.. _upgrade-notes-for-craftercms-5.0.0:
+
+----------------------------------
+Upgrade Notes for CrafterCMS 5.0.0
+----------------------------------
+- Crafter Studio no longer uses some elements of the Project Configuration file (``site-config.xml``). When a project is
+  upgraded to 5.0.0, the Upgrade Manager removes the following elements from it:
+
+  - ``<wem-project>``
+  - ``<site-urls>/<staging-url>``
+  - the ``rootPrefix`` attribute of ``<repository>``
+  - ``<repository>/<folders>``
+  - ``<display-in-widget-patterns>``
+  - the ``previewable-mimetypes`` pattern group under ``<repository>/<patterns>``
+
+  Any custom content nested inside these elements is removed as well. All other custom settings are kept, and the
+  project's ``site-config.xml`` version is updated to ``5.0.0.1``. New projects created from the 5.0.0 blueprints don't
+  include these elements.
+
+- Before upgrading, if your project defines sidebar folders in ``<repository>/<folders>``, add a ``PathNavigatorTree``
+  widget for each folder to the User Interface Configuration (``ui.xml``). Studio doesn't read the ``<folders>`` list in 5.0.0,
+  so the sidebar folders must be defined in the User Interface Configuration. See
+  :ref:`user-interface-configuration` for more information.
+
+- After the upgrade, review the changes to ``site-config.xml`` with ``git diff``, as described in the *Verifying the
+  Upgrade* section above, and confirm that the sidebar still shows the folders you expect.
 
 |hr|
 
@@ -250,6 +281,8 @@ Starting version 4.1.0, CrafterCMS now uses OpenSearch instead of Elasticsearch.
 
 |hr|
 
+<<<<<<< HEAD
+=======
 .. _upgrading-mongodb:
 
 ----------------------------------
@@ -392,6 +425,7 @@ Upgrading 3.1.x -> 4.1.x (from MongoDB 3.x)
 
 |hr|
 
+>>>>>>> master
 ------------------------------
 Troubleshooting Upgrade Issues
 ------------------------------
