@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.2.2
+:last-updated: 5.0.0
 :orphan:
 
 .. index:: Plugins, Create a Plugin
