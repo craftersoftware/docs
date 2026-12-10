@@ -401,9 +401,10 @@ The plugin descriptor should wire the entry into ``ui.xml`` with an installation
 
 For data sources, use ``.../configuration/dataSources`` as the ``parentXpath`` and ``dataSource`` as the element
 name. ``elementXpath`` keeps a reinstall from adding a second entry. To update projects that already have the plugin
-installed, publish a new plugin version with an FE2 plugin file and this installation block. You can also add the
-``ui.xml`` entry by hand and replace the plugin file. Remove the old ``site-config-tools.xml`` entry once the
-plugin is in ``ui.xml``.
+installed, publish a new plugin version with an FE2 plugin file and this installation block. Publication does not
+update projects by itself. Install the new version in each project from Plugin Management or with the install plugin
+REST API. You can also add the ``ui.xml`` entry by hand and replace the plugin file. Remove the old
+``site-config-tools.xml`` entry once the plugin is in ``ui.xml``.
 
 .. _fe2-migration-removed-apis:
 
@@ -778,65 +779,86 @@ capability, so the built-in Dropdown can use it.
         }
     };
 
-Its installation adds a ``dataSource`` entry. ``<type>item</type>`` in the descriptor makes it selectable by the
-Dropdown in the Type Builder:
+Its plugin descriptor uses a ``preview-app`` installation that adds a ``dataSource`` entry.
+``<type>item</type>`` in the Type Builder descriptor makes it selectable by the Dropdown:
 
 .. code-block:: yaml
     :linenos:
-    :caption: *craftercms-plugin.yaml (installation section)*
+    :caption: *craftercms-plugin.yaml*
 
-    installation:
-      - type: preview-app
-        parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
-        elementXpath: //dataSources/dataSource[@id='json-list']
-        element:
-          name: dataSource
-          attributes:
-            - name: id
-              value: json-list
-          children:
-            - name: plugin
-              attributes:
-                - name: id
-                  value: org.craftercms.plugin.exdatasource
-                - name: type
-                  value: datasource
-                - name: name
-                  value: json-list
-                - name: file
-                  value: main.js
-            - name: icon
-              attributes:
-                - name: id
-                  value: '@mui/icons-material/ListAltOutlined'
-            - name: descriptor
-              children:
-                - name: id
-                  value: json-list
-                - name: name
-                  value: JSON List
-                - name: description
-                  value: Key/value options loaded from a JSON URL
-                - name: type
-                  value: item
-                - name: sections
-                  children:
-                    - name: id
-                      value: properties
-                    - name: title
-                      value: Options
-                    - name: fields
-                      value: url
-                - name: fields
-                  children:
-                    - name: url
-                      children:
-                        - name: id
-                          value: url
-                        - name: type
-                          value: string
-                        - name: name
-                          value: URL
+    descriptorVersion: 2
+    plugin:
+      type: site
+      id: org.craftercms.plugin.exdatasource
+      name: JSON List Data Source (Forms Engine 2)
+      tags:
+        - form-datasource
+      version:
+        major: 2
+        minor: 0
+        patch: 0
+      description: Key/value options loaded from a JSON URL for Forms Engine 2
+      license:
+        name: MIT
+        url: https://opensource.org/licenses/MIT
+      crafterCmsVersions:
+        - major: 5
+          minor: 0
+      crafterCmsEditions:
+        - community
+        - enterprise
+      installation:
+        - type: preview-app
+          parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
+          elementXpath: //dataSources/dataSource[@id='json-list']
+          element:
+            name: dataSource
+            attributes:
+              - name: id
+                value: json-list
+            children:
+              - name: plugin
+                attributes:
+                  - name: id
+                    value: org.craftercms.plugin.exdatasource
+                  - name: type
+                    value: datasource
+                  - name: name
+                    value: json-list
+                  - name: file
+                    value: main.js
+              - name: icon
+                attributes:
+                  - name: id
+                    value: '@mui/icons-material/ListAltOutlined'
+              - name: descriptor
+                children:
+                  - name: id
+                    value: json-list
+                  - name: name
+                    value: JSON List
+                  - name: description
+                    value: Key/value options loaded from a JSON URL
+                  - name: type
+                    value: item
+                  - name: sections
+                    children:
+                      - name: id
+                        value: properties
+                      - name: title
+                        value: Options
+                      - name: fields
+                        value: url
+                  - name: fields
+                    children:
+                      - name: url
+                        children:
+                          - name: id
+                            value: url
+                          - name: type
+                            value: string
+                          - name: name
+                            value: URL
 
 The JSON file the example points to sits next to ``main.js`` as ``sample-options.json``:
 
@@ -886,7 +908,7 @@ Use the Plugins in a Content Type
 #. Open |projectTools| > **Content Types** and edit a type, for example ``/component/feature``.
 #. Click **Add Data Source** and pick **JSON List**. Set **Title** to ``Colors``, **Id** to ``colors``, and **URL** to
    the plugin file URL of ``sample-options.json``, for example
-   ``/studio/1/plugin/my-editorial/file?type=datasource&name=json-list&filename=sample-options.json&pluginId=org.craftercms.plugin.exdatasource``.
+   ``/studio/1/plugin/file?siteId=my-editorial&type=datasource&name=json-list&filename=sample-options.json&pluginId=org.craftercms.plugin.exdatasource``.
 #. Click **Add Field** in a section and pick **Text Input**. Set **Title** to ``Subtitle`` and **Variable Name** to
    ``subtitle_s``. Under **Options**, turn on **Tokenize for Indexing**. Under **Constraints**, turn on **Required**
    and set **Match Pattern** to ``^[A-Za-z ]*$``.
@@ -931,7 +953,7 @@ The form definition stores the plugin locators, and the properties and constrain
             <pluginId>org.craftercms.plugin.exdatasource</pluginId>
         </plugin>
         <properties>
-            <property><name>url</name><value>/studio/1/plugin/my-editorial/file?...</value><type>string</type></property>
+            <property><name>url</name><value>/studio/1/plugin/file?siteId=my-editorial&amp;type=datasource&amp;name=json-list&amp;filename=sample-options.json&amp;pluginId=org.craftercms.plugin.exdatasource</value><type>string</type></property>
         </properties>
     </datasource>
 
