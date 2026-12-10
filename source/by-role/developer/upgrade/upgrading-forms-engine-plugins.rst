@@ -8,14 +8,15 @@
 
 .. _upgrading-forms-engine-plugins:
 
-====================================================================
+================================================================
 Upgrading Form Control and Data Source Plugins to Forms Engine 2
-====================================================================
-
+================================================================
 CrafterCMS 5.0 replaces the Forms Engine (FE1) with Forms Engine 2 (FE2), and the content type editor with the
 Type Builder. FE1 form control and data source plugins (the ``CStudioForms.Controls.*`` /
 ``CStudioForms.Datasources.*`` classes registered with ``CStudioAuthoring.Module.moduleLoaded``) do not load in FE2.
-They must be rewritten as FE2 plugins: React components and plain JavaScript objects exported from an ES module.
+**They must be rewritten as FE2 plugins**: React components and plain JavaScript objects exported from an ES module
+(ECMAScript module or ES module is a JavaScript file that uses the standard module syntax Studio loads:
+import / export default (or named exports)).
 
 This guide covers:
 
@@ -31,9 +32,9 @@ and FE2 reads and writes the same XML.
 
 .. _fe2-migration-inventory:
 
----------------------------------------------
+-----------------------------------------
 Find the Custom Controls and Data Sources
----------------------------------------------
+-----------------------------------------
 Run the following from the project's sandbox repository
 (``CRAFTER_HOME/data/repos/sites/SITENAME/sandbox``).
 
@@ -152,9 +153,9 @@ resolves the data sources that match.
 
 .. _fe2-migration-plugin-file:
 
------------------------------
+-------------------
 The FE2 Plugin File
------------------------------
+-------------------
 A plugin file is an ES module whose default export is a plugin descriptor. One file can contribute several controls
 and data sources.
 
@@ -199,9 +200,9 @@ Things the host enforces:
 - A ``dataSources`` key must equal its module's ``type``.
 - Every problem above stops the whole plugin from registering, so none of its controls or data sources load.
 
-^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
 Values and Serialization
-^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^
 For a plugin field, ``valueRetriever`` receives the raw value parsed from the content XML:
 
 - A string for a simple element. Values are never converted for you, so ``"true"`` and ``"5"`` arrive as strings.
@@ -227,9 +228,9 @@ A validator returns ``{ valid: true }``, or ``{ valid: false, messages: [...] }`
 re-validates when that field changes. A validator that throws, rejects or returns something malformed marks the
 field invalid with a generic message.
 
-^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 Companion Fields
-^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^
 FE1 controls called ``this.form.registerDynamicField(id)`` to save extra elements next to the field. In FE2,
 declare them in the control's descriptor, with ``{id}`` replaced by the field's id:
 
@@ -252,9 +253,9 @@ Read and write them from the component with ``useFieldValue``:
 
 ``useFieldValue(fieldId)`` returns ``[value, setValue, exists]`` and can also read the content type's other fields.
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Controls that Use Data Sources
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Declare which control properties select data sources, and the interfaces they accept:
 
 .. code-block:: js
@@ -269,9 +270,9 @@ the built-in Dropdown does.
 
 .. _fe2-migration-type-builder:
 
------------------------------------------
+---------------------------------------
 Register the Plugin in the Type Builder
------------------------------------------
+---------------------------------------
 The Type Builder does not read ``site-config-tools.xml``. Its catalog of controls and data sources is in the
 project's ``config/studio/ui.xml``, in the configuration of the ``craftercms.components.ContentTypeManagement``
 widget:
@@ -305,9 +306,9 @@ Built-in entries only need an ``icon``. A plugin entry needs:
     ``<pluginId>`` and ``<filename>`` elements. The Type Builder writes the form definition locator for you when you
     add the field.
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
 The Descriptor
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^
 The descriptor replaces ``getSupportedProperties`` and ``getSupportedConstraints``:
 
 .. code-block:: xml
@@ -355,18 +356,18 @@ The descriptor replaces ``getSupportedProperties`` and ``getSupportedConstraints
 
 .. _fe2-migration-marketplace:
 
----------------------------------------------------
+----------------------------------------
 Marketplace and ``crafter-cli`` Installs
----------------------------------------------------
+----------------------------------------
 Plugins installed with ``installation`` type ``form-control`` or ``form-datasource`` are still wired into
 ``config/studio/administration/site-config-tools.xml``. The Type Builder does not read that file, so these
-controls and data sources don't appear in the palette. Upgrades do not move these entries to ``ui.xml``. This is
-tracked in `craftercms#9277 <https://github.com/craftersoftware/craftercms/issues/9277>`__.
+controls and data sources don't appear in the palette. Upgrades do not move these entries to ``ui.xml``.
+.. TODO verify this when ticket is closed: `craftercms#9277 <https://github.com/craftersoftware/craftercms/issues/9277>`__.
 
 Content types that already use the plugin keep their ``<plugin>`` locators, so forms still try to load the plugin
 file. If the file is the FE1 version, the field shows an error (see :ref:`fe2-migration-troubleshooting`).
 
-Until #9277 is resolved, have the plugin descriptor wire the entry into ``ui.xml`` with an installation of type
+The plugin descriptor should wire the entry into ``ui.xml`` with an installation of type
 ``preview-app``, pointing ``parentXpath`` at the Type Builder's ``controls`` (or ``dataSources``) element:
 
 .. code-block:: yaml
@@ -488,12 +489,11 @@ A controller that fails to load or reports another ``apiVersion`` is skipped, an
 Example: Porting a Control and a Data Source
 --------------------------------------------
 This example ports the ``text-input`` control from :ref:`building-plugins-controls` to FE2, and adds a small
-``json-list`` data source that a built-in Dropdown can use. Both were tested on CrafterCMS 5.0 with a project created
-from the Website Editorial blueprint.
+``json-list`` data source that a built-in Dropdown can use, using the Website Editorial blueprint.
 
-^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 The FE1 Control
-^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 The FE1 control is a ``CStudioForms.CStudioFormField`` subclass. It builds its own label, input, counter and pattern
 error elements, keeps its value in ``this.value``, and lists its properties in code:
 
@@ -522,9 +522,9 @@ error elements, keeps its value in ``this.value``, and lists its properties in c
 
     CStudioAuthoring.Module.moduleLoaded("text-input", CStudioForms.Controls.textInput);
 
-^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 The FE2 Control
-^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^
 The plugin keeps the same id (``org.craftercms.plugin.excontrol``), the same control name (``text-input``) and the
 same file location, so form definitions that already use the FE1 control pick up the FE2 one.
 
@@ -597,9 +597,9 @@ What moved where:
 - ``tokenize`` needs no code. The host writes ``tokenized="true"`` when the property is on.
 - ``getSupportedProperties`` and ``getSupportedConstraints`` moved to the descriptor below.
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The Control's Plugin Descriptor
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The ``form-control`` installation is replaced with a ``preview-app`` installation into ``ui.xml`` (see
 :ref:`fe2-migration-marketplace`), and the version is bumped:
 
@@ -733,9 +733,9 @@ The ``form-control`` installation is replaced with a ``preview-app`` installatio
                       - name: suffixes
                         value: _t
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 A Data Source: ``json-list``
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 This data source loads key/value options from a JSON URL. It provides the ``options`` interface and the ``list``
 capability, so the built-in Dropdown can use it.
 
@@ -849,9 +849,9 @@ The JSON file the example points to sits next to ``main.js`` as ``sample-options
         { "key": "blue", "value": "Blue" }
     ]
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Install and Check the Wiring
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Install both plugins with ``crafter-cli`` (see :ref:`add-environment <crafter-cli-add-environment>` to set up the connection):
 
 .. code-block:: bash
@@ -881,9 +881,9 @@ Install both plugins with ``crafter-cli`` (see :ref:`add-environment <crafter-cl
         </descriptor>
     </control>
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 Use the Plugins in a Content Type
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 #. Open |projectTools| > **Content Types** and edit a type, for example ``/component/feature``.
 #. Click **Add Data Source** and pick **JSON List**. Set **Title** to ``Colors``, **Id** to ``colors``, and **URL** to
    the plugin file URL of ``sample-options.json``, for example
@@ -936,9 +936,9 @@ The form definition stores the plugin locators, and the properties and constrain
         </properties>
     </datasource>
 
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
 Try It in the Form
-^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^
 Edit a Feature component. The Subtitle field shows the host's label and required marker around the plugin's input.
 A value that doesn't match the pattern shows the plugin validator's message:
 
