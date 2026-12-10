@@ -376,9 +376,7 @@ where:
   Use **preview-app** for Studio UI widgets and for FE2 form controls / data sources (Type Builder entries in
   ``ui.xml``). The **form-control** and **form-datasource** types still wire into
   ``config/studio/administration/site-config-tools.xml`` (Forms Engine 1); the Type Builder does not read that
-  file, so those installs do not appear in the FE2 palette until they are also wired into ``ui.xml`` (see
-  `craftercms#9277 <https://github.com/craftersoftware/craftercms/issues/9277>`__ and
-  :ref:`upgrading-forms-engine-plugins`).
+  file, so those installs do not appear in the FE2 palette until they are also wired into ``ui.xml`` (see :ref:`upgrading-forms-engine-plugins`).
 - ``installation.parentXpath`` is an XPath selector for the element where the plugin will be added,
   required when installation-type is *preview-app*
 - ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration and used to remove the config when the plugin is uninstalled

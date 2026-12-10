@@ -362,13 +362,12 @@ Marketplace and ``crafter-cli`` Installs
 Plugins installed with ``installation`` type ``form-control`` or ``form-datasource`` are still wired into
 ``config/studio/administration/site-config-tools.xml``. The Type Builder does not read that file, so these
 controls and data sources don't appear in the palette. Upgrades do not move these entries to ``ui.xml``.
-.. TODO verify this when ticket is closed: `craftercms#9277 <https://github.com/craftersoftware/craftercms/issues/9277>`__.
 
 Content types that already use the plugin keep their ``<plugin>`` locators, so forms still try to load the plugin
 file. If the file is the FE1 version, the field shows an error (see :ref:`fe2-migration-troubleshooting`).
 
-The plugin descriptor should wire the entry into ``ui.xml`` with an installation of type
-``preview-app``, pointing ``parentXpath`` at the Type Builder's ``controls`` (or ``dataSources``) element:
+The plugin descriptor should wire the entry into ``ui.xml`` with an installation of type ``preview-app``, pointing
+``parentXpath`` at the Type Builder's ``controls`` (or ``dataSources``) element:
 
 .. code-block:: yaml
 

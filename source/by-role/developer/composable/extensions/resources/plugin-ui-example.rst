@@ -1176,14 +1176,14 @@ Form Engine Control and Data Source Plugins
 Crafter Studio allows plugins for Form Engine controls and data sources through the ``getPluginFile`` API found
 :base_url:`here <_static/api/studio.html#tag/plugin/operation/getPluginFile>`.
 
-.. In CrafterCMS 5.0, Forms Engine 2 (FE2) replaces Forms Engine 1 (FE1). FE2 plugins are ES modules that
-.. ``export default`` a ``PluginDescriptor`` with ``controls`` and/or ``dataSources``. FE1 plugins that registered
-.. with ``CStudioAuthoring.Module.moduleLoaded`` do not load in FE2.
-
 This section covers:
 
 - :ref:`FE2 control and data source plugins <building-plugins-controls-fe2>` (current)
 - :ref:`FE1 control and data source plugins <building-plugins-controls>` (until 4.x; preserved for reference and migration)
+
+Starting CrafterCMS 5.0, Forms Engine 2 (FE2) replaces Forms Engine 1 (FE1). FE2 plugins are ES modules that
+``export default`` a ``PluginDescriptor`` with ``controls`` and/or ``dataSources``. FE1 plugins that registered
+with ``CStudioAuthoring.Module.moduleLoaded`` do not load in FE2.
 
 For migrating existing FE1 plugins end to end, see :ref:`upgrading-forms-engine-plugins`.
 
@@ -1202,7 +1202,7 @@ For migrating existing FE1 plugins end to end, see :ref:`upgrading-forms-engine-
 |
 
 Form Engine **controls** are UX elements that help authors capture and edit content and metadata properties.
-Form Engine **data sources** (#5) are swappable components that controls delegate to for
+Form Engine **data sources** are swappable components that controls delegate to for
 retrieving the content authors select. Controls should be written independently of the data they capture so they
 can be reused across a wide range of data sets.
 
