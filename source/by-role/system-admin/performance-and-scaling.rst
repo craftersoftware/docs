@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.1.2
+:last-updated: 4.7.2
 
 .. meta::
    :description: Optimize CrafterCMS performance and scaling with horizontal delivery scaling, CDN integration, clustering, multi-region global delivery, and tuning recommendations.
@@ -20,6 +20,8 @@ Here are things to consider for your CrafterCMS install to optimize the overall 
 Delivery
 --------
 CrafterCMS's delivery tier is designed to be perfectly horizontally scalable. The delivery tier is a shared-nothing architecture, meaning that each node in the delivery tier is independent of the other nodes. This allows for the delivery tier to be scaled horizontally by simply adding more nodes to the delivery tier. The delivery tier can also be scaled vertically by adding more resources.
+
+Each delivery Engine is also multi-tenant: one Engine can deliver many projects.
 
 Therefore, there is never a need to build traditional clusters for the delivery tier.
 
@@ -272,7 +274,9 @@ Not all storage devices are created equal. The fast the read/write speeds and th
         {CRAFTER_HOME}/data/db (high-concurrency, important)
         {CRAFTER_HOME}/data/indexes
         {CRAFTER_HOME}/data/logs
-        {CRAFTER_HOME}/data/mongodb (if in use)
+        {CRAFTER_HOME}/data/mongodb (|enterpriseOnly|)
+
+MongoDB storage applies only when using Crafter Profile or Crafter Social |enterpriseOnly|.
 
 |
 
@@ -292,7 +296,7 @@ One optimization to raise effective IOPS of a system without buying very expensi
         /dev/{dev2} -> /opt/crafter/data/repos
         /dev/{dev3} -> /opt/crafter/data/indexes
         /dev/{dev4} -> /opt/crafter/logs
-        /dev/{dev5} -> /opt/crafter/data/mongodb
+        /dev/{dev5} -> /opt/crafter/data/mongodb  (Profile / Social, if in use)
         /dev/{dev6} -> /var
         /dev/{dev7} -> /home
         /dev/{dev8} -> /usr
@@ -493,6 +497,10 @@ existing Primary Component to join.
     decide which one does the bootstrapping, and then the rest join the Primary Component.
 
 Once the cluster is up, one node in the cluster is elected to be the primary and the rest of the node(s) as replica(s).
+A replica redirects requests to the cluster replica landing page, except for URLs that match
+``studio.db.cluster.replicaRedirectExcludeUrls``. The default list includes ``/api/2/management/sites.*``, so
+serverless delivery can list sites from any Studio node. If you override this property, keep
+``/api/2/management/sites.*`` in the list.
 Deployment processors can be configured when Studio Clustering is setup.
 
 Crafter Studio provides a ``Cluster`` tool that allows administrators to monitor the status of nodes in the cluster.

@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.2.2
+:last-updated: 4.6.0
 
 .. meta::
    :description: CrafterCMS developer guide covering content modeling, headless and templated projects, composable CMS, DevContentOps, Groovy, GraphQL, and security.
@@ -19,7 +19,7 @@ Developers need to be comfortable with Content Modeling (how to represent conten
 for your application to retrieve said content), and how to access content items from your application/project.
 
 .. note::
-    For local development, you'll need to install CrafterCMS locally and that's best done via the local bundle. Instructions on how to do that are in :ref:`install-craftercms-via-binary-bundles`. Other options include running CrafterCMS in :ref:`Docker <local-dev-with-docker>` or installing CrafterCMS `from source <https://github.com/craftercms/craftercms>`_.
+    For local development, you'll need to install CrafterCMS locally and that's best done via the local bundle. Instructions on how to do that are in :ref:`install-craftercms-via-binary-bundles`. Other options include running CrafterCMS in :ref:`Docker <local-dev-with-docker>` or installing CrafterCMS `from source <https://github.com/craftersoftware/craftercms>`_.
 
 
 CrafterCMS supports both headless and templated projects (templated projects are the traditional web sites with a view layer).
@@ -80,6 +80,8 @@ Aside from the core concepts listed above, a developer needs to be familiar with
       - Provides you information on scheduling jobs
     * - :ref:`page-and-component-controllers`
       - Provides you information on page and component controllers
+    * - :ref:`content-queries-groovy-freemarker`
+      - Provides you information on querying content in Groovy and rendering it in FreeMarker
     * - :ref:`targeting`
       - Provides you information on rendering content adapted to different things
     * - :ref:`servlet-filters`
@@ -135,8 +137,8 @@ or similar SPAs, Android and iOS applications, etc.
 Headless Examples
 ^^^^^^^^^^^^^^^^^
 - `Video Center Blueprint <https://github.com/craftercms/video-center-blueprint>`_
-- `Headless Store Blueprint <https://github.com/craftercms/studio/tree/develop/src/main/webapp/repo-bootstrap/global/blueprints/2000_headless_store>`_
-- `Headless Blog Blueprint <https://github.com/craftercms/studio/tree/develop/src/main/webapp/repo-bootstrap/global/blueprints/5000_headless_blog>`_
+- `Headless Store Blueprint <https://github.com/craftersoftware/craftercms/tree/support/4.x/studio/src/main/webapp/repo-bootstrap/global/blueprints/2000_headless_store>`_
+- `Headless Blog Blueprint <https://github.com/craftersoftware/craftercms/tree/support/4.x/studio/src/main/webapp/repo-bootstrap/global/blueprints/5000_headless_blog>`_
 
 ---------
 Templated
@@ -149,6 +151,7 @@ Pages aggregate content from components as needed and are associated with a Free
 can render the final page. The choice of HTML tools and frameworks doesn't matter to CrafterCMS.
 
 The article, :ref:`templating`, provides more details on CrafterCMS provided tools for creating your templated project.
+To query content in Groovy and render it in FreeMarker, see :ref:`content-queries-groovy-freemarker`.
 
 .. toctree::
     :maxdepth: 1
@@ -161,7 +164,7 @@ The article, :ref:`templating`, provides more details on CrafterCMS provided too
 ^^^^^^^^^^^^^^^^^^
 Templated Examples
 ^^^^^^^^^^^^^^^^^^
-- `Editorial Blueprint <https://github.com/craftercms/studio/tree/develop/src/main/webapp/repo-bootstrap/global/blueprints/1000_website_editorial>`_
+- `Editorial Blueprint <https://github.com/craftersoftware/craftercms/tree/support/4.x/studio/src/main/webapp/repo-bootstrap/global/blueprints/1000_website_editorial>`_
 - `commerceTools Blueprint <https://github.com/craftercms/commercetools-blueprint>`_
 - `Wordify Blueprint <https://github.com/craftercms/wordify-blueprint>`_
 
@@ -252,8 +255,8 @@ Below is a short set of links to other documentation for technology that Crafter
 || OpenSearch    || Search and content query    || https://opensearch.org/docs/latest/          |
 ||               ||                             ||                                              |
 +----------------+------------------------------+-----------------------------------------------+
-|| MongoDB       || Crafter Profile and Social  || https://docs.mongodb.com                     |
-||               || data store                  ||                                              |
+|| MongoDB       || Profile/Social data store   || https://docs.mongodb.com                     |
+||               || |enterpriseOnly|            ||                                              |
 +----------------+------------------------------+-----------------------------------------------+
 || GIT           || Repository Implementation   || https://git-scm.com/docs                     |
 +----------------+------------------------------+-----------------------------------------------+

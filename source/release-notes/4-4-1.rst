@@ -1,8 +1,8 @@
 .. index:: CrafterCMS version 4.4.1 Release Notes
 
-------------------------
-CrafterCMS Version 4.4.1
-------------------------
+-----------------------------------
+CrafterCMS Version 4.4.1 and 4.4.1E
+-----------------------------------
 
 Released *June 19, 2025*
 
@@ -19,8 +19,8 @@ This release includes fixes for issues with the release version 4.4.0
 Bug Fixes
 ^^^^^^^^^
 * `Fixed issue with template names getting lowercased when opening the template editor from the content type or an
-  item's options menu <https://github.com/craftercms/craftercms/issues/8027>`__
-* `Fixed issue with Preview failing to reload to reflect changes after editing content <https://github.com/craftercms/craftercms/issues/8223>`__
+  item's options menu <https://github.com/craftersoftware/craftercms/issues/8027>`__
+* `Fixed issue with Preview failing to reload to reflect changes after editing content <https://github.com/craftersoftware/craftercms/issues/8223>`__
 
 ^^^^^^^^^^^^^^^^^^
 Dependency Updates

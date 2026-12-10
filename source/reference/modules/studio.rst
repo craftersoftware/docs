@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.5.0
+:last-updated: 4.7.0
 
 .. highlight:: xml
 
@@ -65,6 +65,8 @@ In this section, we will highlight some of the more commonly used properties in 
 
     * - :ref:`SMTP Configuration (Email) <studio-smtp-config>`
       - Configure the SMTP server to be used by Crafter Studio when sending emails
+    * - :ref:`Authoring URL <studio-authoring-url>`
+      - Configure the public Studio URL
     * - :ref:`CORS <studio-cors>`
       - Configure CORS
     * - :ref:`Blob Stores <blob-stores>`
@@ -178,6 +180,41 @@ This section allows the user to set up a mail client by configuring the SMTP ser
 
 |hr|
 
+.. _studio-authoring-url:
+
+"""""""""""""
+Authoring URL
+"""""""""""""
+.. version_tag::
+    :label: Since
+    :version: 4.7.0
+
+This section allows the user to configure the public (externally reachable) Studio base URL, including ``/studio``.
+Studio uses it to build links in generated emails, such as the password recovery email.
+
+.. important::
+    Starting with 4.7.0, password recovery links are built from ``studio.authoring.serverUrl`` instead of the
+    incoming request. If you upgrade without setting this property (or ``STUDIO_URL``) to your public Studio URL,
+    users will receive password recovery links pointing to ``http://localhost:8080/studio``.
+
+.. code-block:: yaml
+    :caption: *CRAFTER_HOME/bin/apache-tomcat/shared/classes/crafter/studio/extension/studio-config-override.yaml*
+
+    ############################################################
+    ##                    Authoring Server                    ##
+    ############################################################
+    # Public Studio base URL (including /studio) for generated links such as password recovery emails.
+    # Keep this as the externally reachable URL; do not reuse an internal service-to-service Studio URL here.
+    # If STUDIO_URL is internal-only, override this property directly with the public URL instead.
+    studio.authoring.serverUrl: https://authoring.example.com/studio
+
+The ``studio.authoring.serverUrl`` property is set to ``${env:STUDIO_URL}`` by default, which ``crafter-setenv.sh``
+sets to ``http://localhost:8080/studio`` (the same value Studio falls back to when the property is empty).
+While safe for local development, if not configured to an externally reachable URL, external users in production
+environments will receive links they can't open. Studio logs a ``WARN`` message whenever the default value is in use.
+
+|hr|
+
 .. _studio-cors:
 
 """"""""""""""""""""""""""""""""""""
@@ -243,7 +280,7 @@ Here's a sample Blob Stores Configuration file (click on the triangle on the lef
    <details>
    <summary><a>Sample "blob-stores-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-blob-stores-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-blob-stores-config.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/blob-stores-config.xml*
    :language: xml
    :linenos:
@@ -665,7 +702,7 @@ Here's a sample Project Policy Configuration file (click on the triangle on the 
    <details>
    <summary><a>Sample project policy configuration</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-policy-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-policy-config.xml
     :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/site-policy-config.xml*
     :language: xml
     :linenos:
@@ -834,7 +871,7 @@ Here's a sample Project Configuration file (click on the triangle on the left to
    <details>
    <summary><a>Sample Project Configuration</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-config.xml
      :language: xml
      :linenos:
 
@@ -1144,7 +1181,7 @@ Here's a sample User Interface Configuration file (click on the triangle on the 
    <details>
    <summary><a>Sample "ui.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-ui.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-ui.xml
       :language: xml
       :linenos:
 
@@ -2005,7 +2042,7 @@ In order to hook into the callback (``paste_preprocess`` and ``paste_postprocess
 
    |
 
-2) Create an :ref:`external plugin <adding-external-plugins>` by following the structure of the example plugin `here <https://github.com/craftercms/studio-ui/blob/develop/static-assets/js/tinymce-plugins/craftercms_paste_extension/craftercms_tinymce_hooks.sample.js>`__. To modify the pasted content, add your code under ``paste_preprocess()`` or ``paste_postprocess()`` depending on your needs.
+2) Create an :ref:`external plugin <adding-external-plugins>` by following the structure of the example plugin `here <https://github.com/craftersoftware/craftercms/blob/support/4.x/studio-ui/static-assets/js/tinymce-plugins/craftercms_paste_extension/craftercms_tinymce_hooks.sample.js>`__. To modify the pasted content, add your code under ``paste_preprocess()`` or ``paste_postprocess()`` depending on your needs.
 
 3) Add the plugin created in the previous step as an external plugin under the ``craftercms_tinymce_hooks`` tag.
 
@@ -2517,7 +2554,7 @@ Let's now take a look at the data source we setup and bound to the RTE in action
 ~~~~~~~~~~~~~~~~~
 Extending TinyMCE
 ~~~~~~~~~~~~~~~~~
-CrafterCMS  provides a general tool for extending TinyMCE via the ``craftercms_tinymce_hooks``.  It currently allows for hooking into the following (as shown by the example `here <https://github.com/craftercms/studio-ui/blob/master/static-assets/js/tinymce-plugins/craftercms_paste_extension/craftercms_tinymce_hooks.sample.js>`__):
+CrafterCMS  provides a general tool for extending TinyMCE via the ``craftercms_tinymce_hooks``.  It currently allows for hooking into the following (as shown by the example `here <https://github.com/craftersoftware/craftercms/blob/support/4.x/studio-ui/static-assets/js/tinymce-plugins/craftercms_paste_extension/craftercms_tinymce_hooks.sample.js>`__):
 
 - ``paste_preprocess`` callback
 - ``paste_postprocess`` callback
@@ -3574,7 +3611,7 @@ Here is a sample Content Type Editor Config configuration file (click on the tri
    <details>
    <summary><a>Sample Content Type Editor Config configuration file</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-config-tools.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-site-config-tools.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/administration/site-config-tools.xml*
    :language: xml
    :linenos:
@@ -3646,7 +3683,7 @@ Here's a sample Dependency Resolver Configuration file (click on the triangle on
    <details>
    <summary><a>Sample dependency resolver configuration</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-resolver-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-resolver-config.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/dependency/resolver-config.xml*
    :language: xml
    :linenos:
@@ -3711,7 +3748,7 @@ Here's a sample ``config-list.xml`` file (click on the triangle on the left to e
    <details>
    <summary><a>Sample "config-list.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-config-list.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-config-list.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/administration/config-list.xml*
    :language: xml
    :linenos:
@@ -3783,7 +3820,7 @@ Here's a sample Asset Processing Configuration file (click on the triangle on th
    <details>
    <summary><a>Sample "asset-processing-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-asset-processing-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-asset-processing-config.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/asset-processing/asset-processing-config.xml*
    :language: xml
    :linenos:
@@ -3823,7 +3860,7 @@ Here's a sample AWS Profiles Configuration file (click on the triangle on the le
    <details>
    <summary><a>Sample "aws.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-aws.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-aws.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/aws/aws.xml*
    :language: xml
    :linenos:
@@ -3872,10 +3909,67 @@ Here's a sample Box Profiles Configuration file (click on the triangle on the le
    <details>
    <summary><a>Sample "box.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.1.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-box.xml
-   :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/box/box.xml*
-   :language: xml
-   :linenos:
+.. code-block:: xml
+    :linenos:
+
+    <?xml version="1.0" encoding="UTF-8"?>
+    <!--
+      ~ Copyright (C) 2007-2022 Crafter Software Corporation. All Rights Reserved.
+      ~
+      ~ This program is free software: you can redistribute it and/or modify
+      ~ it under the terms of the GNU General Public License version 3 as published by
+      ~ the Free Software Foundation.
+      ~
+      ~ This program is distributed in the hope that it will be useful,
+      ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+      ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+      ~ GNU General Public License for more details.
+      ~
+      ~ You should have received a copy of the GNU General Public License
+      ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+      -->
+
+    <!--
+        Box profiles configuration file. This files configures 0 or more
+        profiles with the information required by the Box API.
+
+        For every profile you need to specify:
+        <profile>
+            <id/>
+            <clientId/>
+            <clientSecret/>
+            <enterpriseId/>
+            <publicKeyId/>
+            <privateKeyPath/>
+            <privateKeyPassword/>
+            <uploadFolder/>
+        </profile>
+
+        id:	a unique id for this profile, this will be referenced in the
+            control defined in the content type
+        clientId: Box client id
+        clientSecret: Box client secret
+        enterpriseId: Box enterprise id
+        publicKeyId: Box public key id
+        privateKeyPath: Full path for the private key file
+        privateKeyPassword: Password used to decrypt the private key
+        uploadFolder: Name of the folder where files will be uploaded
+
+    -->
+    <box>
+        <box>
+            <profile>
+                <id>box-default</id>
+                <clientId>...</clientId>
+                <clientSecret>...</clientSecret>
+                <enterpriseId>...</enterpriseId>
+                <publicKeyId>...</publicKeyId>
+                <privateKeyPath>...</privateKeyPath>
+                <privateKeyPassword>...</privateKeyPassword>
+                <uploadFolder>videos</uploadFolder>
+            </profile>
+        </box>
+    </box>
 
 .. raw:: html
 
@@ -3930,7 +4024,7 @@ Here's a sample WebDAV Profiles Configuration file (click on the triangle on the
    <details>
    <summary><a>Sample WebDAV profiles configuration</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-webdav.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-webdav.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/webdav/webdav.xml*
    :language: xml
    :linenos:
@@ -4074,7 +4168,7 @@ Here's the default global role mappings configuration (click on the triangle on 
    <details>
    <summary><a>Sample "global-role-mappings-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/global-role-mappings-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/global-role-mappings-config.xml
        :language: xml
        :caption: *CRAFTER_HOME/data/repos/global/configuration/global-role-mappings-config.xml*
        :linenos:
@@ -4115,7 +4209,7 @@ Here's the default global permissions configuration (click on the triangle on th
    <details>
    <summary><a>Sample "global-permission-mappings-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/global-permission-mappings-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/global-permission-mappings-config.xml
        :language: xml
        :caption: *CRAFTER_HOME/data/repos/global/configuration/global-permission-mappings-config.xml*
        :linenos:
@@ -4150,7 +4244,7 @@ open the file ``global-menu-config.xml``. Remember to restart Crafter so your ch
    <details>
    <summary><a>Sample "global-menu-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/global-menu-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/global-menu-config.xml
    :caption: *CRAFTER_HOME/data/repos/global/configuration/global-menu-config.xml*
    :language: xml
    :linenos:
@@ -4651,7 +4745,7 @@ Here's a sample Role Mappings Configuration file (click on the triangle on the l
    <details>
    <summary><a>Sample role mappings configuration</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-role-mappings-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-role-mappings-config.xml
    :caption: *CRAFTER_HOME/data/repos/sites/SITENAME/sandbox/config/studio/role-mappings-config.xml*
    :language: xml
    :linenos:
@@ -4754,7 +4848,7 @@ Here's a sample Permission Mappings Configuration file (click on the triangle on
    <details>
    <summary><a>Sample "permission-mappings-config.xml"</a></summary>
 
-.. rli:: https://raw.githubusercontent.com/craftercms/studio/support/4.x/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-permission-mappings-config.xml
+.. rli:: https://raw.githubusercontent.com/craftersoftware/craftercms/support/4.x/studio/src/main/webapp/repo-bootstrap/global/configuration/samples/sample-permission-mappings-config.xml
        :language: xml
        :linenos:
 
@@ -5045,14 +5139,6 @@ Cipher Configuration
     :caption: *CRAFTER_HOME/bin/apache-tomcat/shared/classes/crafter/studio/extension/studio-config-override.yaml*
     :linenos:
 
-    ##################################################
-    ##                   Security                   ##
-    ##################################################
-    # Time in minutes after which active users will be required to login again
-    # studio.security.sessionTimeout: 480
-    # Time in minutes after which inactive users will be required to login again
-    # studio.security.inactivityTimeout: 30
-    #
     # Salt for encrypting
     studio.security.cipher.salt: ${env:CRAFTER_SYSTEM_ENCRYPTION_SALT}
     # Key for encrypting
@@ -5063,6 +5149,13 @@ Cipher Configuration
     # The salt used for encryption of configuration properties
     studio.security.encryption.salt: ${env:CRAFTER_ENCRYPTION_SALT}
 
+    # The key used for encryption of preview tokens
+    studio.security.preview.token.key: ${env:CRAFTER_PREVIEW_TOKEN_KEY}
+    # The salt used for encryption of preview tokens
+    studio.security.preview.token.salt: ${env:CRAFTER_PREVIEW_TOKEN_SALT}
+    # Optional prefix added to preview-token ciphertext so it can be distinguished from legacy values.
+    # studio.security.preview.token.prefix: "CPT-V1#"
+
     # The path of the folder used for the SSH configuration
     studio.security.ssh.config: ${env:CRAFTER_SSH_CONFIG}
 
@@ -5070,6 +5163,11 @@ Cipher Configuration
     studio.configuration.environment.active: ${env:CRAFTER_ENVIRONMENT}
 
 |
+
+The ``studio.security.preview.token.prefix`` is optional and only needs to be added if you want to override the default
+prefix (``CPT-V1#``) added to preview-token ciphertext. Remember that if you change it, it must match the Engine
+property ``crafter.security.preview.token.prefix``. See :ref:`engine-preview-token-encryption-settings` for more information.
+
 
 |hr|
 
@@ -5179,12 +5277,12 @@ re-issued along with the JWT auth token (if ``crafterSite`` is already set).
     studio.security.token.previewCookie.httpOnly: true
     Password requirements validation allows the admin to setup rules that ensures users create passwords based on an organization’s password security policy.
 
-The Preview cookie  ``crafterPreview`` is encrypted using the encryption option for configuration files (which are
-shared between Studio and Engine) and admins will need to update the default configurations for the encryption key and
-salt in :ref:`Studio <studio-cipher-configuration>` and in :ref:`Engine <engine-configuration-properties-encryption>`.
+The Preview cookie ``crafterPreview`` is encrypted using the dedicated preview token encryption settings shared by
+Studio and Engine. Admins must replace the default encryption key and salt and use the same values for both
+applications. See :ref:`env-var-preview-token-encryption` for more information.
 
-Use the API :base_url:`switchPreviewSite <_static/api/studio.html#tag/users/operation/getCurrentUserSites>` to refresh
-the ``crafterPreview`` cookie. This API must be called whenever the ``crafterSite`` cookie value is updated
+Use the API :base_url:`switchPreviewSite <_static/api/studio.html#tag/security/operation/switchPreviewSite>` to refresh
+the ``crafterPreview`` cookie. This API must be called whenever the ``crafterSite`` cookie value is updated.
 
 |hr|
 
@@ -5222,7 +5320,7 @@ The Groovy sandbox is enabled by default and can be disabled by changing the pro
 Using a Custom Blacklist
 ~~~~~~~~~~~~~~~~~~~~~~~~
 Crafter Studio includes a default blacklist that you can find
-`here <https://github.com/craftercms/studio/blob/support/4.x/src/main/resources/crafter/studio/groovy/blacklist>`__.
+`here <https://github.com/craftersoftware/craftercms/blob/support/4.x/studio/src/main/resources/crafter/studio/groovy/blacklist>`__.
 Make sure you review the branch/tag you're using.
 
 To use a custom blacklist follow these steps:
@@ -5268,7 +5366,7 @@ Using a Custom Whitelist
     :label: Since
     :version: 4.5.0
 
-Crafter Studio includes a default whitelist that you can find `here <https://github.com/craftercms/studio/blob/support/4.x/src/main/resources/crafter/studio/groovy/whitelist>`__.
+Crafter Studio includes a default whitelist that you can find `here <https://github.com/craftersoftware/craftercms/blob/support/4.x/studio/src/main/resources/crafter/studio/groovy/whitelist>`__.
 Make sure you review the branch/tag you're using.
 
 To use a custom whitelist follow these steps:
@@ -6152,7 +6250,36 @@ The dialog above that shows the preview token generated also shows other example
 
 Sometimes you may need to disable security for accessing delivery APIs in preview mode from within the authoring environment, when working on a feature. To disable the preview API security, you'll need to set the Engine ``crafter.security.preview.enabled`` property to ``false``. See :ref:`engine-security-preview-mode` for more information.
 
-|
+.. _generate-preview-token-api:
+
+''''''''''''''''''''''''''
+Generate Preview Token API
+''''''''''''''''''''''''''
+.. version_tag::
+    :label: Since
+    :version: 4.7.0
+
+Studio's Token Management UI generates preview tokens using the
+:base_url:`generatePreviewToken <_static/api/studio.html#tag/security/operation/generatePreviewToken>` API.
+
+You can also call the API directly with a non-empty list of project IDs and a future expiration date:
+
+.. code-block:: bash
+
+    curl --request POST "http://localhost:8080/studio/api/2/security/preview/generate_token" \
+         --header "Content-Type: application/json" \
+         --header "Authorization: Bearer {access token}" \
+         --data '{"siteIds":["ed"],"expiresAt":"some-date"}'
+
+The API returns the generated value in the ``token`` property. The user must have the ``manage_access_token``
+permission globally or for every requested project. See :ref:`api-token` for instructions on how to create an access token.
+
+Generating preview tokens requires the dedicated preview token encryption settings shared
+by Studio and Engine. Admins must replace the default encryption key and salt and use the same key, salt,
+and prefix values for both applications. See :ref:`env-var-preview-token-encryption` for more information.
+
+See :ref:`studio-cipher-configuration` for the preview token encryption settings for Crafter Studio.
+
 
 .. _settings:
 
@@ -6678,4 +6805,4 @@ To view the Crafter Studio REST APIs:
 -----------
 Source Code
 -----------
-Crafter Studio's source code is managed in GitHub: https://github.com/craftercms/studio
+Crafter Studio's source code is managed in GitHub: https://github.com/craftersoftware/craftercms/tree/support/4.x/studio

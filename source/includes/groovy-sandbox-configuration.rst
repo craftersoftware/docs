@@ -1,22 +1,29 @@
-When a Groovy script is executed, all code is validated to prevent operations that could compromise the system.
-Depending on your installation, validation may use a whitelist (allowed expressions), a blacklist (blocked expressions),
-or both. If both are enabled, an expression must be allowed by the whitelist and must not match the blacklist.
+Groovy sandbox checks evaluate script operations against the configured expression rules.
+The default denylist (``blacklist`` in configuration) blocks listed expressions.
+Since 4.5.0, administrators can also enable an allowlist (``whitelist`` in configuration) to permit
+only listed expressions. When both are enabled, the denylist takes precedence.
 
-When you try to execute a script that contains an expression not included in the whitelist, or an expression blocked by
-the blacklist, whichever is enabled, you’ll see an error similar to the following:
+The denylist provides defense in depth. Several expressions may perform the same sensitive
+operation, and the denylist blocks only listed expressions. Even with an allowlist, expression
+checks alone cannot isolate untrusted code.
+Only trusted users should be permitted to author or deploy server-side scripts. Apply least privilege
+to the application process and review scripts before deployment.
+
+When an expression is blocked by the enabled rules, an error similar to the following is raised:
 
 .. code-block:: none
-    :caption: *Error message encountered for scripts containing insecure expressions*
+    :caption: *Error message encountered for scripts containing disallowed expressions*
 
     UnsupportedOperationException: Insecure call to staticMethod java.lang.Runtime getRuntime ...
 
 |
 
-It is recommended to keep the default configuration. However, if access to one or more of the blacklisted
-expressions is required, or access to one or more expressions not in the whitelist is required, it is possible to
-override the blacklist and/or whitelist configuration. Configuration is global and affects all scripts on the server.
+The default configuration prioritizes compatibility with existing scripts. Administrators can
+configure an allowlist for stricter expression controls after testing application compatibility.
+Denylist and allowlist overrides are global and affect all scripts on the server.
 
-.. warning:: When you allow a script to make an insecure call you should make sure it can only be executed with known
-             arguments and **never** with unverified user input.
+.. warning:: Scripts should only operate on validated inputs. Do not expose privileged script
+             operations to untrusted user input. Restrict code-authoring and deployment access,
+             and test configuration changes before deploying them to production.
 
 |
