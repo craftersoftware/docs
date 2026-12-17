@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.1
+:last-updated: 4.7.3
 
 .. meta::
     :description lang=en:
@@ -224,7 +224,11 @@ CrafterCMS acknowledges the following Open Source Software used in this product:
 |br|
 `org.jsoup:jsoup <https://mvnrepository.com/artifact/org.jsoup/jsoup>`_
 |br|
+`org.junit.jupiter:junit-jupiter-api <https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api>`_
+|br|
 `org.junit.jupiter:junit-jupiter-engine <https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-engine>`_
+|br|
+`org.junit.platform:junit-platform-launcher <https://mvnrepository.com/artifact/org.junit.platform/junit-platform-launcher>`_
 |br|
 `org.junit.support:testng-engine <https://mvnrepository.com/artifact/org.junit.support/testng-engine>`_
 |br|
