@@ -3,7 +3,7 @@
 -----------------------------------
 CrafterCMS Version 4.7.3 and 4.7.3E
 -----------------------------------
-Released *December TBD, 2026*
+Released *December 18, 2026*
 
 .. important::
 
