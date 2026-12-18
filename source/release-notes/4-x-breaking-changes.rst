@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.2
+:last-updated: 4.7.3
 :orphan:
 
 .. _breaking-changes-4-x:
@@ -20,6 +20,16 @@ before upgrading. Please review the following and apply changes as required:
 - CrafterCMS has upgraded the AWS client library to version 2. |br| This may contain breaking changes that impact custom Java and
   Groovy code. See https://docs.aws.amazon.com/sdk-for-java/latest/developer-guide/migration.html for more information
   on the changes in the library that may affect your project/s.
+
+|hr|
+
+.. _breaking-changes-in-craftercms-4-7-3:
+
+------------------------------------
+Breaking Changes in CrafterCMS 4.7.3
+------------------------------------
+* The MariaDB JDBC driver is now Connector/J 4.0.0, which enables TLS by default. Customized Studio JDBC URLs
+  for the embedded database must include ``sslMode=disable``. See :ref:`upgrade-notes-for-craftercms-4.7.3`.
 
 |hr|
 

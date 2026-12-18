@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.2
+:last-updated: 4.7.3
 
 .. meta::
    :description: Complete guide to upgrading CrafterCMS on servers, Docker, Kubernetes, and clusters, including search migration to OpenSearch.
@@ -97,6 +97,31 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
    upgrading-server.rst
    upgrading-container.rst
    upgrading-cluster.rst
+
+|hr|
+
+
+.. _upgrade-notes-for-craftercms-4.7.3:
+
+----------------------------------
+Upgrade Notes for CrafterCMS 4.7.3
+----------------------------------
+- The MariaDB JDBC driver is now Connector/J 4.0.0, which enables TLS by default. The default Studio JDBC URLs
+  for the embedded database now include ``sslMode=disable``.
+
+  If you override ``studio.db.url``, ``studio.db.scriptRunnerUrl``, or ``studio.db.initializer.url`` for the
+  embedded MariaDB, add ``sslMode=disable`` to those URLs. Without it, Studio cannot connect to the embedded
+  server.
+
+  If you use an external MariaDB that requires TLS, do not copy ``sslMode=disable``. Set ``sslMode`` yourself
+  (for example ``verify-full`` or ``verify-ca``, plus ``serverSslCert`` or ``trustStore``).
+
+- The embedded MariaDB is now 12.3.4, up from 11.8.5. Run the usual CrafterCMS upgrade, which calls
+  ``upgradedb`` / ``upgradedb_if_needed`` as needed.
+
+- Studio startup includes a database collation upgrade. It sets the schema default from the ``site`` table and
+  converts any table whose collation still differs. If converting would make previously distinct unique-key
+  values equal (for example ``ß`` and ``ss``), the upgrade fails and names the table and key.
 
 |hr|
 
