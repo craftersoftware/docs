@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.2.2
+:last-updated: 5.0.0
 :orphan:
 
 .. index:: Plugins, Create a Plugin
@@ -335,8 +335,10 @@ CrafterCMS supports automatically wiring your plugin to the corresponding config
 file in Studio during your plugin installation.
 
 To setup a plugin to be automatically wired in the corresponding configuration file in
-Studio (for example, a form control, will be wired to the Content Type Editor Configuration file)
-during the installation, add the following to your ``craftercms-plugin.yaml`` descriptor file
+Studio during the installation, add an ``installation`` block to your ``craftercms-plugin.yaml``
+descriptor file. For example, a Studio UI widget is wired into the User Interface Configuration
+(``ui.xml``); a Forms Engine 2 (FE2) form control or data source is wired into the Type Builder
+catalog in the same ``ui.xml`` file (under ``craftercms.components.ContentTypeManagement``).
 
 .. code-block:: yaml
    :linenos:
@@ -370,19 +372,29 @@ during the installation, add the following to your ``craftercms-plugin.yaml`` de
 where:
 
 - ``installation.type`` is the type of plugin for auto-wiring in Studio.
-  Available values are **form-control**, **form-datasource**, **preview-app**, **site-filter** and **site-context**
+  Available values are **preview-app**, **form-control**, **form-datasource**, **site-filter** and **site-context**.
+  Use **preview-app** for Studio UI widgets and for FE2 form controls / data sources (Type Builder entries in
+  ``ui.xml``). The **form-control** and **form-datasource** types still wire into
+  ``config/studio/administration/site-config-tools.xml`` (Forms Engine 1); the Type Builder does not read that
+  file, so those installs do not appear in the FE2 palette until they are also wired into ``ui.xml`` (see :ref:`upgrading-forms-engine-plugins`).
 - ``installation.parentXpath`` is an XPath selector for the element where the plugin will be added,
   required when installation-type is *preview-app*
 - ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration and used to remove the config when the plugin is uninstalled
 - ``installation.element.name`` is the element name to be wired in your project configuration file so the plugin will
-  show up in Studio
-  Available values are **control** (for *form-control* installation type), **datasource** (for *form-datasource* installation type) and for *preview-app* installation type, the start of the section the plugin needs to be inserted in, e.g. *configuration*, etc.
+  show up in Studio.
+  For FE2 form controls / data sources installed with *preview-app*, use **control** or **dataSource**.
+  For legacy *form-control* / *form-datasource* installs, use **control** / **datasource**.
+  For other *preview-app* installs (UI widgets), this is the start of the section the plugin needs to be inserted
+  in, e.g. *configuration*, etc.
 - ``installation.element.children`` contains any number of **name** and **children** describing your plugin, such
   as the icon to be used by your plugin if applicable, or the plugin location, where:
 
-  - ``name`` is the name of what's being described, e.g. **plugin** or **icon**
+  - ``name`` is the name of what's being described, e.g. **plugin**, **icon**, or **descriptor**
   - ``children`` contains any number of **name** and **value** and can contain the class (icon), plugin id, plugin
-    type, plugin name and plugin files/folders (plugin location) and its corresponding  values
+    type, plugin name and plugin files/folders (plugin location) and its corresponding  values.
+    For FE2 form controls / data sources, include a Type Builder ``descriptor`` (without one, the entry does not
+    show in the palette). In ``ui.xml``, the plugin locator uses ``id`` / ``file`` attributes on ``<plugin>``;
+    form definitions store the same locator as ``pluginId`` / ``filename`` elements.
 
 |
 
@@ -393,61 +405,163 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
 .. tabs::
    .. tab:: form-control
 
-      Below is a sample auto-wiring setup for a form control.
+      Below is a sample FE2 auto-wiring setup for a form control. The plugin file is an ES module that
+      ``export default`` a ``PluginDescriptor`` with a ``controls`` map; the installation uses **preview-app**
+      to add the control to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-controls-fe2`.
 
       .. code-block:: yaml
-         :caption: *Example installation for a form-control*
+         :caption: *Example FE2 installation for a form control (Type Builder / ui.xml)*
          :linenos:
 
          installation:
-           - type: form-control
-             elementXpath: //control/plugin[pluginId='org.craftercms.plugin.control']
+           - type: preview-app
+             parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/controls
+             elementXpath: //controls/control[@id='text-input']
              element:
                name: control
+               attributes:
+                 - name: id
+                   value: text-input
                children:
                  - name: plugin
-                   children:
-                     - name: pluginId
-                       value: org.craftercms.plugin.control
+                   attributes:
+                     - name: id
+                       value: org.craftercms.plugin.excontrol
                      - name: type
                        value: control
                      - name: name
                        value: text-input
-                     - name: filename
+                     - name: file
                        value: main.js
                  - name: icon
+                   attributes:
+                     - name: id
+                       value: '@mui/icons-material/DriveFileRenameOutlineOutlined'
+                 - name: descriptor
                    children:
-                     - name: class
-                       value: fa-pencil-square-o
+                     - name: id
+                       value: text-input
+                     - name: name
+                       value: Text Input
+                     - name: description
+                       value: Single line of text
+                     - name: sections
+                       children:
+                         - name: id
+                           value: properties
+                         - name: title
+                           value: Options
+                         - name: fields
+                           value: maxlength
+                         - name: fields
+                           value: readonly
+                     - name: sections
+                       children:
+                         - name: id
+                           value: constraints
+                         - name: title
+                           value: Constraints
+                         - name: fields
+                           value: required
+                     - name: fields
+                       children:
+                         - name: maxlength
+                           children:
+                             - name: id
+                               value: maxlength
+                             - name: type
+                               value: int
+                             - name: name
+                               value: Max Length
+                             - name: defaultValue
+                               value: '50'
+                         - name: readonly
+                           children:
+                             - name: id
+                               value: readonly
+                             - name: type
+                               value: boolean
+                             - name: name
+                               value: Read Only
+                         - name: required
+                           children:
+                             - name: id
+                               value: required
+                             - name: type
+                               value: boolean
+                             - name: name
+                               value: Required
+
+      .. note::
+         The legacy ``installation`` type ``form-control`` still wires into ``site-config-tools.xml`` (FE1 Content
+         Type Editor). That path does not register the control in the FE2 Type Builder palette.
 
    .. tab:: datasource
 
-      Below is a sample auto-wiring setup for a data source.
+      Below is a sample FE2 auto-wiring setup for a data source. The plugin file is an ES module that
+      ``export default`` a ``PluginDescriptor`` with a ``dataSources`` map; the installation uses **preview-app**
+      to add the data source to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-form-ds-fe2`.
 
       .. code-block:: yaml
-         :caption: *Example installation for a data source*
+         :caption: *Example FE2 installation for a data source (Type Builder / ui.xml)*
          :linenos:
 
          installation:
-           - type: form-datasource
-             elementXpath: //datasource/plugin[pluginId='org.craftercms.plugin.datasource']
+           - type: preview-app
+             parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
+             elementXpath: //dataSources/dataSource[@id='json-list']
              element:
-               name: datasource
+               name: dataSource
+               attributes:
+                 - name: id
+                   value: json-list
                children:
                  - name: plugin
-                   children:
-                     - name: pluginId
-                       value: org.craftercms.plugin.datasource
+                   attributes:
+                     - name: id
+                       value: org.craftercms.plugin.exdatasource
                      - name: type
                        value: datasource
                      - name: name
-                       value: text-input
-                     - name: filename
+                       value: json-list
+                     - name: file
                        value: main.js
-                     - name: icon
+                 - name: icon
+                   attributes:
+                     - name: id
+                       value: '@mui/icons-material/ListAltOutlined'
+                 - name: descriptor
+                   children:
+                     - name: id
+                       value: json-list
+                     - name: name
+                       value: JSON List
+                     - name: description
+                       value: Key/value options loaded from a JSON URL
+                     - name: type
+                       value: item
+                     - name: sections
                        children:
-                     - name: class
-                       value: fa-pencil-square-o
+                         - name: id
+                           value: properties
+                         - name: title
+                           value: Options
+                         - name: fields
+                           value: url
+                     - name: fields
+                       children:
+                         - name: url
+                           children:
+                             - name: id
+                               value: url
+                             - name: type
+                               value: string
+                             - name: name
+                               value: URL
+
+      .. note::
+         The legacy ``installation`` type ``form-datasource`` still wires into ``site-config-tools.xml`` (FE1).
+         That path does not register the data source in the FE2 Type Builder palette.
 
    .. tab:: preview-app
 

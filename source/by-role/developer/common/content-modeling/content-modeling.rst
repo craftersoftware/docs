@@ -719,14 +719,14 @@ Experience Builder:
   You can create and install custom form engine controls that provide authors with new ways to enter content. For
   example, a custom slider control for picking a value in a range. Another example might be a custom asset picker with
   a platform like Cloudinary or Bynder. Custom controls are written in React and packaged and installed as plugins.
-  You can learn more about custom form controls here: :ref:`building-plugins-controls`.
+  See :ref:`building-plugins-controls-fe2` for more information.
 
 - **Custom Data Sources**
 
   Sometimes we want to use the same form control (like an image or video picker) but supply a custom backend from which
   to select the asset. As previously mentioned, this is why we have data sources in the content type system. It is
   possible to create, package, and install your own custom data sources. Custom data sources are written in React and
-  packaged and installed as plugins. You can learn more about custom data sources here: :ref:`building-plugins-form-ds`.
+  packaged and installed as plugins. See :ref:`building-plugins-form-ds-fe2` for more information.
 
 |hr|
 
@@ -1279,9 +1279,9 @@ Below is the site tree after using the quick create button to create a new artic
 """""""""""""
 Form Controls
 """""""""""""
-Form Controls are data input controls that, once placed on a form, will capture that input from the content authors and store it in the content object. CrafterCMS ships with a number of out-of-the-box controls and you can also create your own by reading :ref:`building-plugins-controls`.
+Form Controls are data input controls that, once placed on a form, will capture that input from the content authors and store it in the content object. CrafterCMS ships with a number of out-of-the-box controls and you can also create your own: see :ref:`building-plugins-controls-fe2` for more information.
 
-.. image:: /_static/images/content-model/form-engine-controls.webp
+.. image:: /_static/images/developer/plugins/project-plugins/form-control.webp
     :width: 30%
     :align: center
     :alt: Form Engine Controls
@@ -1563,14 +1563,14 @@ Data Sources
 """"""""""""
 .. index:: Data Sources
 
-.. image:: /_static/images/content-model/form-engine-data-sources.webp
+.. image:: /_static/images/developer/plugins/project-plugins/data-source.webp
     :alt: Form Engine Data Sources
     :width: 40%
     :align: center
 
 |
 
-Data Sources are pickers that help pull in content from internal or external storage/systems. For example, data source include: desktop video uploader, desktop image uploader, and so on. CrafterCMS ships with a number of out-of-the-box data sources and you can also create your own by reading :ref:`building-plugins-form-ds`.
+Data Sources are pickers that help pull in content from internal or external storage/systems. For example, data source include: desktop video uploader, desktop image uploader, and so on. CrafterCMS ships with a number of out-of-the-box data sources and you can also create your own: see :ref:`building-plugins-form-ds-fe2` for more information.
 
 Data Sources allows the content model designer to decide where different assets uploaded via different controls go (for instance icons, images, RTE related assets, etc.). It has it's own properties, like "Repository Path", which specifies the path where assets are stored, which help keep the system consistent over time. The storage destination designed in the model dictates how those assets are handled during a duplicate event (duplicate the asset or duplicate the reference to the asset).
 
