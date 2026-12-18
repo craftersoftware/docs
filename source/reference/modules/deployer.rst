@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.5.0
+:last-updated: 5.0.0
 
 .. index:: Modules; Crafter Deployer
 
@@ -1766,27 +1766,25 @@ named ``Summary``, and a ``Check Box`` control named ``Featured``.
 
 Finally, we'll set up our project for the content model we just created. Open the ``Project Configuration`` file by
 opening the Sidebar in Studio, then clicking on ``Project Tools`` -> ``Configuration`` -> ``Project Configuration``.
-Scroll down to the ``<repository rootPrefix="/site">`` section and add the folder ``/site/documents`` we created to the
-``folders`` section. Next, scroll down to the ``<patterns>`` section. We'll add ``/site/documents`` to the component group.
+Scroll down to the ``<patterns>`` section. We'll add ``/site/documents`` to the component group.
+
+.. note::
+    The sidebar entry for ``/site/documents`` was added in the User Interface Configuration above, so there's no need to
+    add it to the Project Configuration. The ``<folders>`` list under ``<repository>`` was removed in CrafterCMS 5.0. Use
+    the ``PathNavigatorTree`` widgets in the :ref:`User Interface Configuration <user-interface-configuration>` to
+    control the sidebar folders instead.
 
 .. code-block:: xml
-    :emphasize-lines: 6,15
+    :emphasize-lines: 8
 
-    <repository rootPrefix="/site">
+    <repository>
       ...
-      <folders>
-        <folder name="Pages" path="/website" read-direct-children="false" attach-root-prefix="true"/>
-        <folder name="Components" path="/components" read-direct-children="false" attach-root-prefix="true"/>
-        <folder name="Documents" path="/documents" read-direct-children="false" attach-root-prefix="false"/>
-        <folder name="Taxonomy" path="/taxonomy" read-direct-children="false" attach-root-prefix="true"/>
-      ...
-      </folders>
-        <!-- Item Patterns -->
-        <patterns>
-          ...
-          <pattern-group name="component">
-            <pattern>/site/components/([^&lt;]+)\.xml</pattern>
-            <pattern>/site/documents/([^&lt;]+)\.xml</pattern>
+      <!-- Item Patterns -->
+      <patterns>
+        ...
+        <pattern-group name="component">
+          <pattern>/site/components/([^&lt;]+)\.xml</pattern>
+          <pattern>/site/documents/([^&lt;]+)\.xml</pattern>
             <pattern>/site/system/page-components/([^&lt;]+)\.xml</pattern>
           ...
 
