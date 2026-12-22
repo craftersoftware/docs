@@ -101,10 +101,10 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
 |hr|
 
 
-.. _upgrade-notes-for-craftercms-4.7.4:
+.. _upgrade-notes-for-craftercms-5.0.0:
 
 ----------------------------------
-Upgrade Notes for CrafterCMS 4.7.4
+Upgrade Notes for CrafterCMS 5.0.0
 ----------------------------------
 - Crafter Social |enterpriseOnly| now builds comment approval email links from the new
   ``moderateByMailBaseUrl`` setting, which ships commented out in ``social.properties``.
