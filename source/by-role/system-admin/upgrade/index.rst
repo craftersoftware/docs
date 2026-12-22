@@ -101,6 +101,32 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
 |hr|
 
 
+.. _upgrade-notes-for-craftercms-4.7.4:
+
+----------------------------------
+Upgrade Notes for CrafterCMS 4.7.4
+----------------------------------
+- Crafter Social |enterpriseOnly| now builds comment approval email links from the new
+  ``moderateByMailBaseUrl`` setting, which ships commented out in ``social.properties``.
+
+  If a Social context has ``moderateByMailEnable`` set to ``true``, operators must set
+  ``moderateByMailBaseUrl`` to the public base URL of Crafter Social, including its context path
+  (for example ``https://social.example.com/crafter-social``), either in ``social.properties`` or
+  as a context preference of the same name.
+
+  Until ``moderateByMailBaseUrl`` is set to a valid absolute ``http(s)`` URL, approval emails are
+  not sent and an error is logged. The context ``baseUrl`` preference is no longer used for these
+  links.
+
+  .. code-block:: properties
+      :caption: *social.properties*
+
+      # Public base URL of Crafter Social used to build comment approval email links.
+      moderateByMailBaseUrl=https://social.example.com/crafter-social
+
+|hr|
+
+
 .. _upgrade-notes-for-craftercms-4.7.3:
 
 ----------------------------------

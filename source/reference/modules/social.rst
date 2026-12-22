@@ -614,6 +614,9 @@ Properties
 | moderateByMailSubject || A new Comment needs || Subject to use for the moderation              |
 |                       || to be approved      || emails                                         |
 +-----------------------+----------------------+-------------------------------------------------+
+| moderateByMailBaseUrl ||                     || Public base URL of Crafter Social used         |
+|                       ||                     || to build comment approval email links          |
++-----------------------+----------------------+-------------------------------------------------+
 | setupAutoWatch        || false               || If enabled users will be automatically         |
 |                       ||                     || subscribed to all content they create          |
 +-----------------------+----------------------+-------------------------------------------------+
