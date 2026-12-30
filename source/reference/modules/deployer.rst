@@ -3054,9 +3054,8 @@ The following example shows how the deployment processors work together to deliv
       excludeFiles: ['^/config/studio/content-types/.*$']
       eventName: 'events.deployment.rebuildContext'
 
-    # Clear the cache if any static-asset has changed
+    # Clear the cache if any file has changed
     - processorName: fileBasedDeploymentEventProcessor
-      excludeFiles: ['^/static-assets/.*$']
       eventName: 'events.deployment.clearCache'
 
     # Rebuild the GraphQL schema if any content-type has changed
