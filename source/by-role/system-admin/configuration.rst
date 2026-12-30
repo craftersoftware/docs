@@ -790,9 +790,9 @@ string, or the full JDBC URL. An address that cannot be parsed is logged as ``<u
 
 When more than one of the three URLs is external, they are listed in that single message, separated by commas.
 
-The shipped override leaves the connection settings on the embedded database and comments out the opt-in. Leave
-``studio.db.url``, ``studio.db.scriptRunnerUrl``, ``studio.db.initializer.url``, and ``studio.db.port`` as shipped.
-The one value to add is:
+Add ``studio.db.allowExternal: true`` and keep the connection settings already in that override. If you are starting
+from a new copy of the shipped file, leave ``studio.db.url``, ``studio.db.scriptRunnerUrl``,
+``studio.db.initializer.url``, and ``studio.db.port`` as they are in that file. The one value to add is:
 
 .. code-block:: yaml
     :caption: *studio-config-override.yaml*
@@ -805,6 +805,7 @@ The one value to add is:
 Binary bundle
 .............
 Edit ``CRAFTER_HOME/bin/apache-tomcat/shared/classes/crafter/studio/extension/studio-config-override.yaml`` and restart.
+Keep the connection settings already in that file.
 The global repository copy, ``CRAFTER_HOME/data/repos/global/configuration/studio-config-override.yaml``, is applied
 after the extension file and takes precedence when both set ``studio.db.allowExternal``. Studio caches that merged
 configuration. Restart Studio to reload it. In a cluster, restart each node. See :ref:`studio-config` and
@@ -822,8 +823,9 @@ Docker
 Supply the override file yourself. ``studio.db.allowExternal`` is not read from the environment, and
 ``MARIADB_HOST`` does not turn the opt-in on.
 
-Copy the shipped override out of the container, add ``studio.db.allowExternal: true`` to that file, and bind-mount it.
-A mount replaces the whole file, so keep the rest of the shipped override, including the connection URLs.
+If you already have an override, add ``studio.db.allowExternal: true`` to that file and keep its connection settings.
+Otherwise copy the shipped override out of the container, add the opt-in, and keep the rest of that file.
+A mount replaces the whole file, so the mounted file must contain those connection settings.
 
 The file inside the authoring image is
 ``/opt/crafter/bin/apache-tomcat/shared/classes/crafter/studio/extension/studio-config-override.yaml``.
@@ -911,6 +913,9 @@ actions warn in that case too:
 The shipped override builds ``studio.db.url``, ``studio.db.scriptRunnerUrl``, and ``studio.db.initializer.url`` from
 ``MARIADB_HOST``. Pointing that host at a remote database makes those URLs external, and Studio then applies the
 check above. Setting either environment variable does not set ``studio.db.allowExternal``.
+
+An upgrade can keep an older ``crafter-setenv.sh``, which does not read ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST``.
+See :ref:`upgrade-notes-for-craftercms-5.0`.
 
 .. _env-var-git:
 

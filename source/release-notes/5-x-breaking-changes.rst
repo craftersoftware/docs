@@ -39,5 +39,9 @@ The shipped bundle and Kubernetes override files no longer include the commented
 (``studio.db.initializer.url: ${studio.db.url}``). An existing override that still points those URLs at a remote
 database, including AWS RDS, is subject to this check.
 
+An upgrade can keep an older ``crafter-setenv.sh``, which does not read ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST``.
+Keep the remote host in ``MARIADB_HOST`` until that script includes the 5.x host handling.
+See :ref:`upgrade-notes-for-craftercms-5.0`.
+
 See :ref:`studio-external-database` for the opt-in on a binary install, Docker, and Kubernetes, the
 ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST`` and ``MARIADB_HOST`` behavior, and the warning text printed at startup.
