@@ -1,0 +1,63 @@
+.. index:: CrafterCMS version 4.7.3 Release Notes
+
+-----------------------------------
+CrafterCMS Version 4.7.3 and 4.7.3E
+-----------------------------------
+Released *December 18, 2026*
+
+.. important::
+
+    Please see :ref:`upgrade-notes-for-craftercms-4.7.3` for an important note and
+    :ref:`Breaking changes <breaking-changes-4-x>` for breaking changes and other
+    things to consider before upgrading
+
+    For instructions on how to update your CrafterCMS install, please see :ref:`upgrading-craftercms`
+
+^^^^^^^^^^^^
+Enhancements
+^^^^^^^^^^^^
+* `The embedded MariaDB is now version 12.3.4 (mariaDB4j 3.4.0.0) <https://github.com/craftersoftware/craftercms/issues/9589>`__ |br|
+  The MariaDB JDBC driver is now Connector/J 4.0.0. Default Studio JDBC URLs include ``sslMode=disable`` because
+  Connector/J 4 enables TLS by default and the embedded server does not. ``crafter.sh`` now waits for the embedded
+  MariaDB port to open instead of sleeping a fixed 30 seconds during ``upgradedb``. See
+  :ref:`upgrade-notes-for-craftercms-4.7.3` for the JDBC URL changes required when you override those URLs.
+
+* Studio now converts database tables whose collation still differs from the site table during upgrade |br|
+  New schemas use ``utf8mb3`` / ``utf8mb3_uca1400_ai_ci``. Tables that already match are left unchanged, so an
+  interrupted upgrade can resume. See :ref:`upgrade-notes-for-craftercms-4.7.3`.
+
+* Serverless S3 delivery reads the deployment events file in a single GetObject request |br|
+  The file is read even when caching is off or cache warming is enabled. A failed read for one site no longer
+  stops the poll for the remaining sites.
+
+* The S3 sync processor now fails the deployment when an upload fails. |br|
+  Deletes still run after a failed upload. The files confirmed as uploaded or deleted are recorded in the
+  deployment params ``s3SyncUploadedFiles`` and ``s3SyncDeletedFiles``.
+
+* `Published Engine and Studio artifacts now include a classes jar whose Maven POM lists the module dependencies <https://github.com/craftersoftware/craftercms/issues/9682>`__
+
+^^^^^^^^^
+Bug Fixes
+^^^^^^^^^
+* `Fixed issue with find and search dialogs of TinyMCE's full screen code editor interfering with the code inside the editor <https://github.com/craftersoftware/craftercms/issues/7099>`__
+
+* Fixed issue with S3 in-memory cache path patterns such as /site/.* not matching when the S3 URL has no base key
+
+^^^^^^^^^^^^^^^^^^
+Dependency Updates
+^^^^^^^^^^^^^^^^^^
+* Noteworthy dependency updates:
+
+  - Embedded MariaDB to version 12.3.4
+  - MariaDB4j to version 3.4.0.0
+  - MariaDB Java Client to version 4.0.0
+  - Tomcat to version 11.0.30
+  - AWS SDK to version 2.60.4
+  - Apache Tika to version 4.3.0
+  - Netty/Handler to version 4.2.22.Final
+
+For a complete list of community tickets, please visit: `GitHub 4.7.3 <https://github.com/orgs/craftercms/projects/73/views/1>`_
+
+For information on upgrading 3.1.x sites, see :ref:`here <compatibility-with-3.1.x>`
+
+|hr|

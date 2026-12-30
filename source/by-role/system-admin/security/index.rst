@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.0
+:last-updated: 4.7.2
 
 .. index:: Security, SAML, LDAP, Header-based, Headers-based, Headers Based, Authentication, Password, SSL, TLS, HTTPS, Secrets, Managing Secrets, External Secrets, Internal Secrets, Encryption, Encrypting Text in a Configuration File
 
@@ -64,7 +64,7 @@ Here are the parameters for which you must change the default values:
 
   |
 
-* Replace default values for the management tokens used by Studio, Engine, Deployer, Search, Profile and Social
+* Replace default values for the management tokens used by Studio, the Studio site list API, Engine, Deployer, Profile and Social
 
   .. code-block:: sh
       :caption: *CRAFTER_HOME/bin/crafter-setenv.sh*
@@ -72,9 +72,9 @@ Here are the parameters for which you must change the default values:
       # -------------------- Management tokens ----------------
       # Please update this per installation and provide these tokens to the status monitors.
       export STUDIO_MANAGEMENT_TOKEN=${STUDIO_MANAGEMENT_TOKEN:="defaultManagementToken"}
+      export STUDIO_SITE_MANAGEMENT_TOKEN=${STUDIO_SITE_MANAGEMENT_TOKEN:="defaultSiteManagementToken"}
       export ENGINE_MANAGEMENT_TOKEN=${ENGINE_MANAGEMENT_TOKEN:="defaultManagementToken"}
       export DEPLOYER_MANAGEMENT_TOKEN=${DEPLOYER_MANAGEMENT_TOKEN:="defaultManagementToken"}
-      export SEARCH_MANAGEMENT_TOKEN=${SEARCH_MANAGEMENT_TOKEN:="defaultManagementToken"}
       export PROFILE_MANAGEMENT_TOKEN=${PROFILE_MANAGEMENT_TOKEN:="defaultManagementToken"}
       export SOCIAL_MANAGEMENT_TOKEN=${SOCIAL_MANAGEMENT_TOKEN:="defaultManagementToken"}
 
@@ -418,14 +418,14 @@ Your ``docker-compose.yml`` should look like below:
     version: '3.7'
     services:
       search:
-      image: opensearchproject/opensearch:2.8.0
+      image: opensearchproject/opensearch:3.9.0
       ports:
         - 9201:9200
       environment:
         - discovery.type=single-node
         - bootstrap.memory_lock=true
         - plugins.security.disabled=true
-        - "ES_JAVA_OPTS=-Xss1024K -Xmx1G"
+        - "OPENSEARCH_JAVA_OPTS=-Xss1024K -Xmx1G -XX:-UseBASE64Intrinsics"
       ulimits:
         memlock:
           soft: -1
@@ -435,7 +435,7 @@ Your ``docker-compose.yml`` should look like below:
         - search_logs:/usr/share/opensearch/logs
 
       tomcat:
-        image: craftercms/authoring_tomcat:4.1.1 # craftercms version flag
+        image: craftercms/authoring_tomcat:4.7.2 # craftercms version flag
         depends_on:
           - search
           - deployer

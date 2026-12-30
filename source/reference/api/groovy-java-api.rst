@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.1
+:last-updated: 4.7.2
 
 .. highlight:: groovy
    :linenothreshold: 5
@@ -162,8 +162,9 @@ scripts, page/component scripts and filter scripts):
 
 .. include:: /includes/request-groovy-variables.rst
 
-All scripts are executed in a sandbox to prevent insecure code from running, to change the configuration see
-:ref:`groovy-sandbox-configuration`
+The Groovy sandbox checks script expressions against the enabled rules. The default denylist
+(``blacklist`` in configuration) blocks listed expressions. Other expressions may still perform
+sensitive operations. For configuration details, see :ref:`groovy-sandbox-configuration`.
 
 To create unit tests for your groovy code, see :ref:`unit-testing-groovy-code`
 

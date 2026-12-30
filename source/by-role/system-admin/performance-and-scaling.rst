@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.1.2
+:last-updated: 4.7.2
 
 .. meta::
    :description: Optimize CrafterCMS performance and scaling with horizontal delivery scaling, CDN integration, clustering, multi-region global delivery, and tuning recommendations.
@@ -497,6 +497,10 @@ existing Primary Component to join.
     decide which one does the bootstrapping, and then the rest join the Primary Component.
 
 Once the cluster is up, one node in the cluster is elected to be the primary and the rest of the node(s) as replica(s).
+A replica redirects requests to the cluster replica landing page, except for URLs that match
+``studio.db.cluster.replicaRedirectExcludeUrls``. The default list includes ``/api/2/management/sites.*``, so
+serverless delivery can list sites from any Studio node. If you override this property, keep
+``/api/2/management/sites.*`` in the list.
 Deployment processors can be configured when Studio Clustering is setup.
 
 Crafter Studio provides a ``Cluster`` tool that allows administrators to monitor the status of nodes in the cluster.

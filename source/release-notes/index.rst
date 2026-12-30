@@ -20,6 +20,8 @@ version release's release notes page :ref:`below <other-release-notes>`
     Upgrading to CrafterCMS 5 requires action when Studio uses an external database.
     See :ref:`breaking changes in CrafterCMS 5.0 <breaking-changes-in-craftercms-5-0>`.
 
+.. include:: /release-notes/4-7-3.rst
+.. include:: /release-notes/4-7-2.rst
 .. include:: /release-notes/4-7-1.rst
 .. include:: /release-notes/4-7-0.rst
 .. include:: /release-notes/4-6-1.rst

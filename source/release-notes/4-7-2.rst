@@ -1,0 +1,89 @@
+.. index:: CrafterCMS version 4.7.2 Release Notes
+
+-----------------------------------
+CrafterCMS Version 4.7.2 and 4.7.2E
+-----------------------------------
+Released *November 30, 2026*
+
+.. important::
+
+    Please see :ref:`upgrade-notes-for-craftercms-4.7.2` for an important note and
+    :ref:`Breaking changes <breaking-changes-4-x>` for breaking changes and other
+    things to consider before upgrading
+
+    For instructions on how to update your CrafterCMS install, please see :ref:`upgrading-craftercms`
+
+^^^^^^^^^^^^
+New Features
+^^^^^^^^^^^^
+* Serverless delivery can now list sites from Studio. |br|
+  Studio has a new :base_url:`/api/2/management/sites <_static/api/studio.html#tag/sites/operation/getDeliverableSites>`
+  API that returns the site ids that delivery should serve, with ``{siteId}-staging`` added for sites that have the
+  staging environment enabled. The API requires the ``X-Crafter-Management-Token`` header, set from the new
+  ``STUDIO_SITE_MANAGEMENT_TOKEN`` environment variable (``studio.configuration.management.siteManagementToken``). When
+  both ``crafter.engine.studio.url`` and ``crafter.engine.studio.siteManagementToken`` are set, Engine lists sites from
+  Studio and falls back to S3 if the call fails. If either setting is empty, Engine lists sites from S3 as before.
+  See :ref:`env-var-management-tokens` for more information on management tokens.
+
+* In Studio clusters, the ``/api/2/management/sites`` API is excluded from replica redirects, so serverless delivery
+  can list sites from any Studio node. |enterpriseOnly|
+
+^^^^^^^^^^^^
+Enhancements
+^^^^^^^^^^^^
+* Studio now detects ``DOCTYPE`` declarations in configuration files with a SAX reader instead of matching parser
+  error messages. External entities, external DTD loading, and XInclude remain disabled.
+
+* ``crafter.sh`` now warns on startup when the detected JDK, or the ``JAVA_HOME`` JDK, is older than 21.0.13.1.
+  The warning does not stop CrafterCMS from starting.
+
+* ``crafter.sh`` now passes ``OPENSEARCH_JAVA_OPTS`` to the OpenSearch Docker container on macOS and Windows.
+
+* Engine logs Studio site list connection failures with the cause and the Studio URL, and logs which site list
+  resolver supplied the list at DEBUG level. The management token is never logged.
+
+* The default JVM options for Tomcat, Deployer, and OpenSearch in the bundle's ``crafter-setenv.sh`` files now
+  include ``-XX:-UseBASE64Intrinsics``. This works around the Base64 intrinsic bug in older JDK 21 builds
+  (JDK-8393212).
+
+* Docker images:
+
+  - The Tomcat and Deployer images are now based on ``eclipse-temurin:21.0.13.1_2-jdk-alpine``, a JDK 21 build
+    that includes the Base64 intrinsic fix. The Tomcat images use Tomcat 11.0.29.
+  - The Crafter Profile image is now based on ``eclipse-temurin:21.0.13.1_2-jdk-alpine`` and uses Tomcat 11.0.29,
+    up from Tomcat 11.0.20. |enterpriseOnly|
+  - The Git SSH server and Logrotate images are now based on Alpine 3.24. The rootless Git SSH server image no
+    longer generates or configures a DSA host key.
+
+* Docker Compose and Kubernetes examples:
+
+  - Docker Compose OpenSearch services now set ``OPENSEARCH_JAVA_OPTS`` instead of ``ES_JAVA_OPTS``, which
+    the OpenSearch image does not read.
+  - Kubernetes examples now use OpenSearch 3.9.0. The Kubernetes Tomcat and Deployer containers no longer set
+    ``-XX:-UseBASE64Intrinsics``, because their images use the patched JDK.
+
+^^^^^^^^^^^^^^^^^^
+Dependency Updates
+^^^^^^^^^^^^^^^^^^
+* Noteworthy dependency updates:
+
+  - Spring Framework to version 7.1.0
+  - Spring Boot to version 4.2.0
+  - Spring Security to version 7.2.0
+  - Hibernate Validator to version 9.2.0.Final
+  - Tomcat to version 11.0.29
+  - Netty/Handler to version 4.2.21.Final
+  - AWS SDK to version 2.59.7
+  - Jackson to version 2.23.0
+  - Apache Tika to version 4.2.0
+  - JGit to version 7.8.1
+  - Bouncy Castle to version 1.87
+  - Apache Commons Lang to version 3.22.0
+  - Guava to version 33.8.0
+  - Jsoup to version 1.24.1
+  - GraphQL Java to version 26.2
+
+For information on upgrading 3.1.x sites, see :ref:`here <compatibility-with-3.1.x>`
+
+|hr|
+
