@@ -2641,8 +2641,8 @@ blob pointer files are omitted too. Paths have a leading ``/`` and no trailing `
 ``/``, repeated slashes are collapsed, and the list is de-duplicated and sorted. Unknown JSON properties are ignored
 when the file is read. The object is overwritten on every deployment that runs this processor. It is a snapshot of the
 local clone, not a listing of the bucket and not only the files that changed in that deployment.
-``deployment-events.properties`` is not in the list because that file is written outside the Git repository, and the
-manifest lists the local clone.
+The configured deployment events file (``deployment-events.properties`` by default) is not in the list because that
+file is written outside the Git repository, and the manifest lists the local clone.
 
 .. code-block:: json
   :caption: *Manifest content (before gzip)*
@@ -2651,8 +2651,9 @@ manifest lists the local clone.
 
 Place the processor after ``s3SyncProcessor`` and before ``s3DeploymentEventsProcessor``. In the AWS S3 and AWS
 CloudFormation targets, the ``fileBasedDeploymentEventProcessor`` steps (which only write the local events file) also
-run before it. ``s3DeploymentEventsProcessor`` uploads ``deployment-events.properties``, so Engine is told that
-something changed only after the new manifest is already in S3.
+run before it. ``s3DeploymentEventsProcessor`` uploads the configured deployment events file
+(``deployment-events.properties`` by default), so Engine is told that something changed only after the new manifest
+is already in S3.
 
 **Properties**
 
@@ -2711,9 +2712,10 @@ processors.
   pipeline that does not use ``s3DeploymentEventsProcessor``.
 
 .. warning::
-  Engine reloads the manifest when the content of ``deployment-events.properties`` changes, and it loads the manifest
-  when the site context is created. A custom pipeline that publishes files without changing that events file never
-  reloads the manifest. Engine keeps the previous index, and the files from that publish stay invisible until a later
+  Engine reloads the manifest when the content of the configured deployment events file changes
+  (``deployment-events.properties`` by default), and it loads the manifest when the site context is created. A custom
+  pipeline that publishes files without changing that events file never reloads the manifest. Engine keeps the previous
+  index, and the files from that publish stay invisible until a later
   deployment does change the events file. The default AWS S3 and AWS CloudFormation targets avoid this: their
   ``clearCache`` event has no file filter, so every publish that has changes updates the events file. If a custom
   pipeline filters events so that some publishes write no event (for example a ``clearCache`` processor that excludes
@@ -3062,9 +3064,12 @@ The following example shows how the deployment processors work together to deliv
       includeFiles: ['^/config/studio/content-types/.*$']
       eventName: 'events.deployment.rebuildGraphQL'
 
+    # Write the manifest of all site files to the bucket (after the sync, before the events are published)
+    - processorName: s3ContentStoreManifestProcessor
+      url: s3://serverless-sites/site/mysite
+
     # Push the updated events to the S3 bucket
-    - processorName: s3SyncProcessor
-      includeFiles: ['^/?deployment-events\.properties$']
+    - processorName: s3DeploymentEventsProcessor
       url: s3://serverless-sites/site/mysite
 
     # -------------------- END OF MAIN PIPELINE --------------------

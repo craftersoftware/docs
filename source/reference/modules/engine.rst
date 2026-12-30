@@ -1412,9 +1412,10 @@ Engine has multiple caches:
   previous versions, with active cache running in the system cache.
 - **System cache** for objects cached by Engine itself. |br|
   The system cache is cleared by the Deployer on publish calling the API, when the Deployer runs alongside Engine.
-  When Engine runs in serverless mode and detects a change in the ``deployment-events.properties`` file in S3, a new
-  version of the system cache is built and then swapped with the old system cache version. Engine also reloads the
-  content store manifest on any change to that file (see :ref:`engine-s3-content-store-manifest`).
+  When Engine runs in serverless mode and detects a change in the configured deployment events file in S3
+  (``deployment-events.properties`` by default), a new version of the system cache is built and then swapped with the
+  old system cache version. Engine also reloads the content store manifest on any change to that file (see
+  :ref:`engine-s3-content-store-manifest`).
 
 The ``system`` and ``application`` cache uses the same API to :base_url:`clear <_static/api/engine.html#tag/cache/operation/cacheClear>`
 and to get :base_url:`statistics <_static/api/engine.html#tag/cache/operation/cacheStatistics>`. Simply pass the parameter
