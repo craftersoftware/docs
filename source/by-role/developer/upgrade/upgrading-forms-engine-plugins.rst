@@ -360,21 +360,33 @@ The descriptor replaces ``getSupportedProperties`` and ``getSupportedConstraints
 ----------------------------------------
 Marketplace and ``crafter-cli`` Installs
 ----------------------------------------
-Plugins installed with ``installation`` type ``form-control`` or ``form-datasource`` are still wired into
-``config/studio/administration/site-config-tools.xml``. The Type Builder does not read that file, so these
-controls and data sources don't appear in the palette. Upgrades do not move these entries to ``ui.xml``.
+In CrafterCMS 5.0, ``installation`` type ``form-control`` wires a control into the Type Builder catalog in
+``config/studio/ui.xml``, and ``form-datasource`` wires a data source into the same catalog. The Type Builder reads
+that catalog. Entries that an earlier FE1 install wrote to ``site-config-tools.xml`` stay in that file; upgrading
+Studio leaves them there. Marketplace uninstall in 5.0 looks up ``form-control`` and ``form-datasource`` wiring in
+``ui.xml``, and a leftover FE1 ``site-config-tools.xml`` entry stays in place. Remove that leftover entry by hand.
+
+An FE1 package cannot be installed as-is. Installation accepts a ``form-control`` or ``form-datasource`` entry only
+when it is a ``<control>`` or ``<dataSource>`` with a non-blank ``id`` and a ``<descriptor>``. An existing FE1
+plugin still needs an FE2 implementation and that catalog descriptor.
 
 Content types that already use the plugin keep their ``<plugin>`` locators, so forms still try to load the plugin
 file. If the file is the FE1 version, the field shows an error (see :ref:`fe2-migration-troubleshooting`).
 
-The plugin descriptor should wire the entry into ``ui.xml`` with an installation of type ``preview-app``, pointing
-``parentXpath`` at the Type Builder's ``controls`` (or ``dataSources``) element:
+Use ``form-control`` for a control and ``form-datasource`` for a data source. Omit ``parentXpath``: installation
+places the entry under the Type Builder's ``controls`` or ``dataSources`` element. For a Marketplace install,
+``elementXpath`` is the catalog entry that uninstall removes from ``ui.xml``.
+
+Marketplace install (Plugin Management or the install plugin REST API) records the plugin in
+``config/plugins/registry.yaml``. ``crafter-cli copy-plugin`` copies files from a local folder and wires the
+installation. Copy-plugin leaves the plugin out of that registry. Plugin Management lists registry entries. A later
+copy-plugin of the same id proceeds, and a later Marketplace install of that id also proceeds, because the
+already-installed check reads the registry.
 
 .. code-block:: yaml
 
     installation:
-      - type: preview-app
-        parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/controls
+      - type: form-control
         elementXpath: //controls/control[@id='text-input']
         element:
           name: control
@@ -400,12 +412,31 @@ The plugin descriptor should wire the entry into ``ui.xml`` with an installation
               children:
                 # ... see the full example below
 
-For data sources, use ``.../configuration/dataSources`` as the ``parentXpath`` and ``dataSource`` as the element
-name. ``elementXpath`` keeps a reinstall from adding a second entry. To update projects that already have the plugin
-installed, publish a new plugin version with an FE2 plugin file and this installation block. Publication does not
-update projects by itself. Install the new version in each project from Plugin Management or with the install plugin
-REST API. You can also add the ``ui.xml`` entry by hand and replace the plugin file. Remove the old
-``site-config-tools.xml`` entry once the plugin is in ``ui.xml``.
+For a data source, use ``type: form-datasource``, ``elementXpath: //dataSources/dataSource[@id='json-list']``, and
+``name: dataSource`` on the element.
+
+To update a project that already has the plugin installed:
+
+#. Convert the package to FE2: rewrite the plugin file, add the catalog ``id`` and ``<descriptor>``, and keep the
+   ``form-control`` or ``form-datasource`` installation type.
+#. Publish the new version if you install from the Marketplace. Publication does not update projects by itself.
+#. If the FE1 plugin was installed from the Marketplace, uninstall it from that project in Plugin Management, or
+   with the remove plugin REST API, then install the FE2 package. Plugin Management and the install plugin REST
+   API look up the plugin id in ``config/plugins/registry.yaml`` before they read the requested version. Installing
+   again while that registry entry is still present fails because the plugin is already installed, even when the
+   FE2 package has a higher version. If content types still use the plugin, Plugin Management lists those uses.
+   Form definitions keep their ``<plugin>`` locators. Uninstall removes the plugin files and the registry entry,
+   and it looks up ``form-control`` / ``form-datasource`` wiring in ``ui.xml``. Remove any leftover FE1
+   ``site-config-tools.xml`` entry by hand.
+#. If the FE1 plugin was installed with ``crafter-cli copy-plugin``, install the FE2 package with ``copy-plugin``
+   again. Copy-plugin leaves the plugin out of the registry, so Plugin Management uninstall finds no registry
+   entry for it, and a later copy-plugin of the same id proceeds without an already-installed check. Copy-plugin
+   of the FE2 package writes the Type Builder catalog entry to ``ui.xml``. Remove any leftover FE1
+   ``site-config-tools.xml`` entry by hand.
+#. Open a content type that already used the plugin, then open an item of that type and confirm the field or data
+   source loads.
+
+You can also add the ``ui.xml`` entry by hand and replace the plugin file.
 
 .. _fe2-migration-removed-apis:
 
@@ -464,7 +495,10 @@ Client-Side Form Controllers
 ----------------------------
 FE1 client-side form controllers (a ``form-controller.js`` that registers a module with ``moduleLoaded``) are not
 compatible with FE2 either. FE2 still loads ``config/studio/content-types/{type}/form-controller.js`` when the
-content type's ``config.xml`` has ``<controller>true</controller>``, but the file must be an ES module:
+content type's ``form-definition.xml`` has ``<controller>true</controller>``, but the file must be an ES module.
+Turn the controller on with the Type Builder **Form Controller** property. That property writes
+``<controller>true</controller>`` to ``form-definition.xml``. Studio 5.0 does not read a content type ``config.xml``
+for this flag, so setting it only in ``config.xml`` leaves the controller inactive:
 
 .. code-block:: js
 
@@ -601,8 +635,8 @@ What moved where:
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 The Control's Plugin Descriptor
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-The ``form-control`` installation is replaced with a ``preview-app`` installation into ``ui.xml`` (see
-:ref:`fe2-migration-marketplace`), and the version is bumped:
+Keep the ``form-control`` installation type. In 5.0 it writes the Type Builder catalog entry into ``ui.xml`` (see
+:ref:`fe2-migration-marketplace`). Add the catalog ``id`` and ``<descriptor>``, and bump the version:
 
 .. code-block:: yaml
     :linenos:
@@ -630,8 +664,7 @@ The ``form-control`` installation is replaced with a ``preview-app`` installatio
         - community
         - enterprise
       installation:
-        - type: preview-app
-          parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/controls
+        - type: form-control
           elementXpath: //controls/control[@id='text-input']
           element:
             name: control
@@ -783,7 +816,7 @@ runtime, so the two values are related but not required to be the same string.
         }
     };
 
-Its plugin descriptor uses a ``preview-app`` installation that adds a ``dataSource`` entry. Keep
+Its plugin descriptor uses a ``form-datasource`` installation that adds a ``dataSource`` entry. Keep
 ``interfaces: ['options']`` on the module and ``<type>item</type>`` in the Type Builder descriptor, matching
 Studio's built-in key/value data sources:
 
@@ -813,8 +846,7 @@ Studio's built-in key/value data sources:
         - community
         - enterprise
       installation:
-        - type: preview-app
-          parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
+        - type: form-datasource
           elementXpath: //dataSources/dataSource[@id='json-list']
           element:
             name: dataSource
@@ -913,7 +945,7 @@ Use the Plugins in a Content Type
 #. Open |projectTools| > **Content Types** and edit a type, for example ``/component/feature``.
 #. Click **Add Data Source** and pick **JSON List**. Set **Title** to ``Colors``, **Id** to ``colors``, and **URL** to
    the plugin file URL of ``sample-options.json``, for example
-   ``/studio/1/plugin/file?siteId=my-editorial&type=datasource&name=json-list&filename=sample-options.json&pluginId=org.craftercms.plugin.exdatasource``.
+   ``/studio/1/plugin/my-editorial/file/org.craftercms.plugin.exdatasource/datasource/json-list/sample-options.json``.
 #. Click **Add Field** in a section and pick **Text Input**. Set **Title** to ``Subtitle`` and **Variable Name** to
    ``subtitle_s``. Under **Options**, turn on **Tokenize for Indexing**. Under **Constraints**, turn on **Required**
    and set **Match Pattern** to ``^[A-Za-z ]*$``.
@@ -958,7 +990,7 @@ The form definition stores the plugin locators, and the properties and constrain
             <pluginId>org.craftercms.plugin.exdatasource</pluginId>
         </plugin>
         <properties>
-            <property><name>url</name><value>/studio/1/plugin/file?siteId=my-editorial&amp;type=datasource&amp;name=json-list&amp;filename=sample-options.json&amp;pluginId=org.craftercms.plugin.exdatasource</value><type>string</type></property>
+            <property><name>url</name><value>/studio/1/plugin/my-editorial/file/org.craftercms.plugin.exdatasource/datasource/json-list/sample-options.json</value><type>string</type></property>
         </properties>
     </datasource>
 
@@ -1014,7 +1046,17 @@ Troubleshooting
 
 **The control or data source doesn't appear in the Type Builder palette**
     Check that the entry is in ``ui.xml`` under the ``craftercms.components.ContentTypeManagement`` widget (not in
-    ``site-config-tools.xml``) and that it has a ``<descriptor>``.
+    ``site-config-tools.xml``) and that it has a ``<descriptor>``. An FE1 ``form-control`` or ``form-datasource``
+    package is rejected at install until the entry has an ``id`` and a ``<descriptor>``.
+
+**Installing the FE2 package fails because the plugin is already installed**
+    Plugin Management and the install plugin REST API reject a plugin id that is already in
+    ``config/plugins/registry.yaml``, before they look at the version. That check applies to a Marketplace
+    install. Uninstall that registry entry, then install the FE2 package, and open a content type that already
+    used the plugin. Uninstall looks up ``form-control`` and ``form-datasource`` wiring in ``ui.xml``. Remove any
+    leftover FE1 ``site-config-tools.xml`` entry by hand. A ``copy-plugin`` install stays out of the registry, so
+    install the FE2 package with ``copy-plugin`` again; Plugin Management uninstall has no registry entry to
+    remove for that install.
 
 **The field shows two labels, or two error messages**
     The control still draws its own label or messages. Remove them, or set ``fieldChrome: false`` on the contribution

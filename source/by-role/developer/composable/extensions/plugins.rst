@@ -373,17 +373,17 @@ where:
 
 - ``installation.type`` is the type of plugin for auto-wiring in Studio.
   Available values are **preview-app**, **form-control**, **form-datasource**, **site-filter** and **site-context**.
-  Use **preview-app** for Studio UI widgets and for FE2 form controls / data sources (Type Builder entries in
-  ``ui.xml``). The **form-control** and **form-datasource** types still wire into
-  ``config/studio/administration/site-config-tools.xml`` (Forms Engine 1); the Type Builder does not read that
-  file, so those installs do not appear in the FE2 palette until they are also wired into ``ui.xml`` (see :ref:`upgrading-forms-engine-plugins`).
+  Use **preview-app** for Studio UI widgets. Use **form-control** and **form-datasource** for FE2 form controls
+  and data sources. In CrafterCMS 5.0 those types wire the Type Builder catalog in ``ui.xml``. An existing FE1
+  package still needs an FE2 plugin file and a catalog entry with an ``id`` and a ``descriptor``; installation
+  rejects the legacy FE1 element format (see :ref:`upgrading-forms-engine-plugins`).
 - ``installation.parentXpath`` is an XPath selector for the element where the plugin will be added,
-  required when installation-type is *preview-app*
-- ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration and used to remove the config when the plugin is uninstalled
+  required when installation-type is *preview-app*. *form-control* and *form-datasource* omit it; installation
+  places the entry in the Type Builder catalog.
+- ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration. Marketplace uninstall (Plugin Management or the remove plugin REST API) uses it to remove the wiring. For ``form-control`` and ``form-datasource`` in CrafterCMS 5.0, that uninstall reads ``ui.xml``. A leftover FE1 entry in ``site-config-tools.xml`` stays until you remove it by hand. ``crafter-cli copy-plugin`` leaves the plugin out of ``config/plugins/registry.yaml``, so Plugin Management uninstall has no registry entry for that install.
 - ``installation.element.name`` is the element name to be wired in your project configuration file so the plugin will
   show up in Studio.
-  For FE2 form controls / data sources installed with *preview-app*, use **control** or **dataSource**.
-  For legacy *form-control* / *form-datasource* installs, use **control** / **datasource**.
+  For FE2 form controls use **control**. For FE2 data sources use **dataSource**.
   For other *preview-app* installs (UI widgets), this is the start of the section the plugin needs to be inserted
   in, e.g. *configuration*, etc.
 - ``installation.element.children`` contains any number of **name** and **children** describing your plugin, such
@@ -406,7 +406,7 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
    .. tab:: form-control
 
       Below is a sample FE2 auto-wiring setup for a form control. The plugin file is an ES module that
-      ``export default`` a ``PluginDescriptor`` with a ``controls`` map; the installation uses **preview-app**
+      ``export default`` a ``PluginDescriptor`` with a ``controls`` map; the installation uses **form-control**
       to add the control to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-controls-fe2`.
 
       .. code-block:: yaml
@@ -414,8 +414,7 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
          :linenos:
 
          installation:
-           - type: preview-app
-             parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/controls
+           - type: form-control
              elementXpath: //controls/control[@id='text-input']
              element:
                name: control
@@ -493,13 +492,16 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
                                value: Required
 
       .. note::
-         The legacy ``installation`` type ``form-control`` still wires into ``site-config-tools.xml`` (FE1 Content
-         Type Editor). That path does not register the control in the FE2 Type Builder palette.
+         Installation rejects a ``form-control`` entry that is still in the FE1 format. The entry must be a
+         ``<control>`` with an ``id`` and a ``<descriptor>``. An FE1 package that is already installed stays in
+         ``site-config-tools.xml``. Studio 5.0 Marketplace uninstall removes ``form-control`` wiring from
+         ``ui.xml``. Remove a leftover ``site-config-tools.xml`` entry by hand. ``copy-plugin`` leaves the plugin
+         out of the registry, so Plugin Management uninstall has no registry entry for that install.
 
    .. tab:: datasource
 
       Below is a sample FE2 auto-wiring setup for a data source. The plugin file is an ES module that
-      ``export default`` a ``PluginDescriptor`` with a ``dataSources`` map; the installation uses **preview-app**
+      ``export default`` a ``PluginDescriptor`` with a ``dataSources`` map; the installation uses **form-datasource**
       to add the data source to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-form-ds-fe2`.
 
       .. code-block:: yaml
@@ -507,8 +509,7 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
          :linenos:
 
          installation:
-           - type: preview-app
-             parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
+           - type: form-datasource
              elementXpath: //dataSources/dataSource[@id='json-list']
              element:
                name: dataSource
@@ -560,8 +561,11 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
                                value: URL
 
       .. note::
-         The legacy ``installation`` type ``form-datasource`` still wires into ``site-config-tools.xml`` (FE1).
-         That path does not register the data source in the FE2 Type Builder palette.
+         Installation rejects a ``form-datasource`` entry that is still in the FE1 format. The entry must be a
+         ``<dataSource>`` with an ``id`` and a ``<descriptor>``. An FE1 package that is already installed stays in
+         ``site-config-tools.xml``. Studio 5.0 Marketplace uninstall removes ``form-datasource`` wiring from
+         ``ui.xml``. Remove a leftover ``site-config-tools.xml`` entry by hand. ``copy-plugin`` leaves the plugin
+         out of the registry, so Plugin Management uninstall has no registry entry for that install.
 
    .. tab:: preview-app
 
@@ -971,11 +975,13 @@ or through the :ref:`Crafter CLI <crafter-cli>`.
 If you need to *manually* load assets from your plugin (e.g. set the ``src`` of a ``<script />``,
 set the ``href`` of a ``<link />``, set the ``src`` of an ``<img />``, etc.), you should use the following URL
 
-``/studio/1/plugin/file?siteId={siteId}&type={yourPluginType}&name={yourPluginName}&file={fileName}``
+``/studio/1/plugin/{siteId}/file/{pluginId}/{yourPluginType}/{yourPluginName}/{fileName}``
 
-If your extensions is nested on a plugin id directory, you should also include the ``pluginId`` argument.
+Use ``_`` as ``pluginId`` when the plugin was installed without an id:
 
-``/studio/1/plugin/file?siteId={siteId}&pluginId={yourPluginId}&type={yourPluginType}&name={yourPluginName}&file={fileName}``
+``/studio/1/plugin/{siteId}/file/_/{yourPluginType}/{yourPluginName}/{fileName}``
+
+The 4.x query URL ``/studio/1/plugin/file?siteId=...`` is still accepted in 5.0 and will be removed in the future.
 
 |hr|
 
@@ -1023,7 +1029,10 @@ Install a plugin in development from a Studio local folder
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 For developers who want to test out their plugins before submitting to the Crafter Marketplace, CrafterCMS
 provides a CLI command ``copy-plugin`` for installing a plugin from a Studio local folder into a project using
-the ``crafter-cli``.
+the ``crafter-cli``. Copy-plugin copies the files and wires the installation. It leaves the plugin out of
+``config/plugins/registry.yaml``. Plugin Management lists registry entries. A later copy-plugin of the same id
+proceeds, and a later Marketplace install of that id also proceeds, because the already-installed check reads the
+registry. Plugin Management uninstall finds no registry entry for a copy-plugin install.
 
 Let's take a look at an example to show how to install a plugin using the CrafterCMS cli ``copy-plugin`` command.
 We'll use a project named ``myeditorial`` where we will be installing the plugin, and the plugin we want to

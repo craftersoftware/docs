@@ -1256,9 +1256,12 @@ One plugin file can contribute several controls and data sources:
 The Type Builder catalog lives in ``config/studio/ui.xml`` under the
 ``craftercms.components.ContentTypeManagement`` widget (not in ``site-config-tools.xml``). A plugin control or data
 source entry needs ``id``, a ``<plugin .../>`` locator, an icon, and a ``<descriptor>`` — without a descriptor it
-does not appear in the palette. Until marketplace ``form-control`` / ``form-datasource`` installs are moved to
-``ui.xml`` (`craftercms#9277 <https://github.com/craftersoftware/craftercms/issues/9277>`__), wire FE2 plugins with
-an ``installation`` of type ``preview-app`` that targets the Type Builder's ``controls`` or ``dataSources`` element.
+does not appear in the palette. Wire FE2 plugins with an ``installation`` of type ``form-control`` or
+``form-datasource``. In 5.0 those types write the Type Builder catalog in ``ui.xml``. An existing FE1 package still
+needs an FE2 implementation and a catalog ``id`` and ``<descriptor>``. A leftover FE1 entry in
+``site-config-tools.xml`` stays there after a 5.0 Marketplace uninstall, which looks up that wiring in ``ui.xml``.
+Remove the leftover entry by hand. ``copy-plugin`` leaves the plugin out of ``config/plugins/registry.yaml``, so
+Plugin Management uninstall has no registry entry for that install.
 Details, concept maps, and removed API replacements are in :ref:`upgrading-forms-engine-plugins`.
 
 .. _building-plugins-controls-fe2:
@@ -1348,7 +1351,7 @@ What moved relative to FE1:
 - ``getSupportedProperties`` / ``getSupportedConstraints`` moved to the Type Builder ``<descriptor>`` in ``ui.xml``.
 - Companion XML fields use ``<additionalFields>`` in the descriptor and ``craftercms.formsEngine.controls.useFieldValue``.
 
-Auto-wire into the Type Builder with a ``preview-app`` installation (abbreviated; full descriptor fields are in
+Auto-wire into the Type Builder with a ``form-control`` installation (abbreviated; full descriptor fields are in
 :ref:`upgrading-forms-engine-plugins`):
 
 .. code-block:: yaml
@@ -1356,8 +1359,7 @@ Auto-wire into the Type Builder with a ``preview-app`` installation (abbreviated
    :caption: *craftercms-plugin.yaml (FE2 control installation)*
 
    installation:
-     - type: preview-app
-       parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/controls
+     - type: form-control
        elementXpath: //controls/control[@id='text-input']
        element:
          name: control
@@ -1389,7 +1391,8 @@ Auto-wire into the Type Builder with a ``preview-app`` installation (abbreviated
 
 |
 
-Install with ``crafter-cli copy-plugin`` (after :ref:`add-environment <crafter-cli-add-environment>`):
+Install with ``crafter-cli copy-plugin`` (after :ref:`add-environment <crafter-cli-add-environment>`). Copy-plugin
+writes the Type Builder catalog in ``ui.xml`` and leaves the plugin out of the registry:
 
 .. code-block:: bash
 
@@ -1482,8 +1485,7 @@ Auto-wire into the Type Builder (descriptor ``type`` stays ``item``; runtime ``i
    :caption: *craftercms-plugin.yaml (FE2 data source installation)*
 
    installation:
-     - type: preview-app
-       parentXpath: //widget[@id='craftercms.components.ContentTypeManagement']/configuration/dataSources
+     - type: form-datasource
        elementXpath: //dataSources/dataSource[@id='json-list']
        element:
          name: dataSource
