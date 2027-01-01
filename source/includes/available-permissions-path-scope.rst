@@ -21,23 +21,35 @@ The path level permissions are defined in the file ``permission-mappings-config.
       - User is permitted to copy content from the UI :ref:`Sidebar <sidebar>` or the :ref:`Toolbar <toolbar>` options |br|
         Note that this permission enables the ``copy`` action in the UI but it does not enable the user to paste the items.
         Paste requires ``content_write`` permission
-    * - content_create
-      - User is permitted to create new content from the UI :ref:`Sidebar <sidebar>` or the :ref:`Toolbar <toolbar>` options |br|
-        Note that this permission enables the action in the UI but it does not enable the user to create the content.
-        Actual content creation requires ``content_write`` permission
     * - content_delete
       - User is permitted to delete content from the UI :ref:`Sidebar <sidebar>` or the :ref:`Toolbar <toolbar>` options
         or via the API :base_url:`Delete content <_static/api/studio.html#tag/content/operation/getDeletePackage>`
+    * - content_move
+      - User is permitted to move, rename and cut content from the UI :ref:`Sidebar <sidebar>` or the :ref:`Toolbar <toolbar>` options
+        or via the APIs :base_url:`Rename content <_static/api/studio.html#tag/content/operation/contentRename>` and
+        :base_url:`Paste items <_static/api/studio.html#tag/content/operation/pasteItems>` (for items that were cut) |br|
+        Required on the source path to move or rename an item, or to paste an item that was cut.
+        The target path requires ``content_write`` permission
     * - content_read
       - User is permitted to read content from the UI or use various APIs e.g. getting the history for a content item
         via the API :base_url:`Get item history <_static/api/studio.html#tag/content/operation/getItemHistory>`,
         getting the preview image of a given content type via the API
         :base_url:`Get content type preview image <_static/api/studio.html#tag/content/operation/getContentTypePreviewImage>`, etc.
     * - content_write
-      - User is permitted to edit content in the UI or use various APIs e.g. renaming content
-        via the API :base_url:`Rename content <_static/api/studio.html#tag/content/operation/contentRename>`, etc.
+      - User is permitted to create, edit and paste content in the UI or use various APIs e.g. writing content
+        via the API :base_url:`Write content <_static/api/studio.html#tag/content/operation/writeContent>`, etc. |br|
+        Also required on the target path to move or rename an item, or to paste an item that was cut or copied.
+        Moving, renaming or pasting a cut item also requires ``content_move`` permission on the source path
     * - folder_create
       - User is permitted to create new folder
     * - item_unlock
       - User is permitted to unlock items |br|
         Required when using the API to :base_url:`unlock item by path <_static/api/studio.html#tag/content/operation/itemUnlockByPath>`
+
+.. note::
+   When upgrading, Studio updates the permission mappings of existing projects and the global permission mappings
+   as follows:
+
+   - ``content_move`` is added automatically wherever ``content_write`` was granted
+   - ``content_create`` is removed and nothing is granted in its place. It never allowed creating content on its own,
+     since creating content already required ``content_write``, so effective access does not change

@@ -4795,7 +4795,7 @@ The permission mappings configuration file allows you to assign permissions to f
 Permissions are defined per:
     project/site > role > rule
 
-For example, to grant the role component_author the ability to read/write
+For example, to grant the role component_author the ability to read/write and move
 components and read-only to everything else:
 
 .. code-block:: xml
@@ -4811,7 +4811,7 @@ components and read-only to everything else:
           <allowed-permissions>
             <permission>content_read</permission>
             <permission>content_write</permission>
-            <permission>content_create</permission>
+            <permission>content_move</permission>
             <permission>folder_create</permission>
           </allowed-permissions>
         </rule>
@@ -6490,8 +6490,8 @@ Adding permissions
 #. Add in the permissions that you would like to give to the new role that we just created. For our example below, we are giving the role **newseditor** permission to publish from the dashboard and the following permissions for the **news** folder and **assets** folder:
 
    - read
-   - write
-   - create content
+   - write (create, edit and paste content)
+   - move (move, rename and cut content)
    - create folder
    - publish
 
@@ -6503,7 +6503,7 @@ Adding permissions
            <allowed-permissions>
              <permission>content_read</permission>
              <permission>content_write</permission>
-             <permission>content_create</permission>
+             <permission>content_move</permission>
              <permission>folder_create</permission>
              <permission>publish</permission>
            </allowed-permissions>
@@ -6512,7 +6512,7 @@ Adding permissions
            <allowed-permissions>
              <permission>content_read</permission>
              <permission>content_write</permission>
-             <permission>content_create</permission>
+             <permission>content_move</permission>
              <permission>folder_create</permission>
              <permission>publish</permission>
            </allowed-permissions>
