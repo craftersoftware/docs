@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.2.2
+:last-updated: 5.0.0
 :orphan:
 
 .. index:: Plugins, Create a Plugin
@@ -335,8 +335,10 @@ CrafterCMS supports automatically wiring your plugin to the corresponding config
 file in Studio during your plugin installation.
 
 To setup a plugin to be automatically wired in the corresponding configuration file in
-Studio (for example, a form control, will be wired to the Content Type Editor Configuration file)
-during the installation, add the following to your ``craftercms-plugin.yaml`` descriptor file
+Studio during the installation, add an ``installation`` block to your ``craftercms-plugin.yaml``
+descriptor file. For example, a Studio UI widget is wired into the User Interface Configuration
+(``ui.xml``); a Forms Engine 2 (FE2) form control or data source is wired into the Type Builder
+catalog in the same ``ui.xml`` file (under ``craftercms.components.ContentTypeManagement``).
 
 .. code-block:: yaml
    :linenos:
@@ -370,19 +372,29 @@ during the installation, add the following to your ``craftercms-plugin.yaml`` de
 where:
 
 - ``installation.type`` is the type of plugin for auto-wiring in Studio.
-  Available values are **form-control**, **form-datasource**, **preview-app**, **site-filter** and **site-context**
+  Available values are **preview-app**, **form-control**, **form-datasource**, **site-filter** and **site-context**.
+  Use **preview-app** for Studio UI widgets. Use **form-control** and **form-datasource** for FE2 form controls
+  and data sources. In CrafterCMS 5.0 those types wire the Type Builder catalog in ``ui.xml``. An existing FE1
+  package still needs an FE2 plugin file and a catalog entry with an ``id`` and a ``descriptor``; installation
+  rejects the legacy FE1 element format (see :ref:`upgrading-forms-engine-plugins`).
 - ``installation.parentXpath`` is an XPath selector for the element where the plugin will be added,
-  required when installation-type is *preview-app*
-- ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration and used to remove the config when the plugin is uninstalled
+  required when installation-type is *preview-app*. *form-control* and *form-datasource* omit it; installation
+  places the entry in the Type Builder catalog.
+- ``installation.elementXpath`` is an XPath selector to check if the plugin is already present in the configuration. Marketplace uninstall (Plugin Management or the remove plugin REST API) uses it to remove the wiring. For ``form-control`` and ``form-datasource`` in CrafterCMS 5.0, that uninstall reads ``ui.xml``. A leftover FE1 entry in ``site-config-tools.xml`` stays until you remove it by hand. ``crafter-cli copy-plugin`` leaves the plugin out of ``config/plugins/registry.yaml``, so Plugin Management uninstall has no registry entry for that install.
 - ``installation.element.name`` is the element name to be wired in your project configuration file so the plugin will
-  show up in Studio
-  Available values are **control** (for *form-control* installation type), **datasource** (for *form-datasource* installation type) and for *preview-app* installation type, the start of the section the plugin needs to be inserted in, e.g. *configuration*, etc.
+  show up in Studio.
+  For FE2 form controls use **control**. For FE2 data sources use **dataSource**.
+  For other *preview-app* installs (UI widgets), this is the start of the section the plugin needs to be inserted
+  in, e.g. *configuration*, etc.
 - ``installation.element.children`` contains any number of **name** and **children** describing your plugin, such
   as the icon to be used by your plugin if applicable, or the plugin location, where:
 
-  - ``name`` is the name of what's being described, e.g. **plugin** or **icon**
+  - ``name`` is the name of what's being described, e.g. **plugin**, **icon**, or **descriptor**
   - ``children`` contains any number of **name** and **value** and can contain the class (icon), plugin id, plugin
-    type, plugin name and plugin files/folders (plugin location) and its corresponding  values
+    type, plugin name and plugin files/folders (plugin location) and its corresponding  values.
+    For FE2 form controls / data sources, include a Type Builder ``descriptor`` (without one, the entry does not
+    show in the palette). In ``ui.xml``, the plugin locator uses ``id`` / ``file`` attributes on ``<plugin>``;
+    form definitions store the same locator as ``pluginId`` / ``filename`` elements.
 
 |
 
@@ -393,61 +405,167 @@ Below are examples on how to setup auto-wiring in Studio for various plugin type
 .. tabs::
    .. tab:: form-control
 
-      Below is a sample auto-wiring setup for a form control.
+      Below is a sample FE2 auto-wiring setup for a form control. The plugin file is an ES module that
+      ``export default`` a ``PluginDescriptor`` with a ``controls`` map; the installation uses **form-control**
+      to add the control to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-controls-fe2`.
 
       .. code-block:: yaml
-         :caption: *Example installation for a form-control*
+         :caption: *Example FE2 installation for a form control (Type Builder / ui.xml)*
          :linenos:
 
          installation:
            - type: form-control
-             elementXpath: //control/plugin[pluginId='org.craftercms.plugin.control']
+             elementXpath: //controls/control[@id='text-input']
              element:
                name: control
+               attributes:
+                 - name: id
+                   value: text-input
                children:
                  - name: plugin
-                   children:
-                     - name: pluginId
-                       value: org.craftercms.plugin.control
+                   attributes:
+                     - name: id
+                       value: org.craftercms.plugin.excontrol
                      - name: type
                        value: control
                      - name: name
                        value: text-input
-                     - name: filename
+                     - name: file
                        value: main.js
                  - name: icon
+                   attributes:
+                     - name: id
+                       value: '@mui/icons-material/DriveFileRenameOutlineOutlined'
+                 - name: descriptor
                    children:
-                     - name: class
-                       value: fa-pencil-square-o
+                     - name: id
+                       value: text-input
+                     - name: name
+                       value: Text Input
+                     - name: description
+                       value: Single line of text
+                     - name: sections
+                       children:
+                         - name: id
+                           value: properties
+                         - name: title
+                           value: Options
+                         - name: fields
+                           value: maxlength
+                         - name: fields
+                           value: readonly
+                     - name: sections
+                       children:
+                         - name: id
+                           value: constraints
+                         - name: title
+                           value: Constraints
+                         - name: fields
+                           value: required
+                     - name: fields
+                       children:
+                         - name: maxlength
+                           children:
+                             - name: id
+                               value: maxlength
+                             - name: type
+                               value: int
+                             - name: name
+                               value: Max Length
+                             - name: defaultValue
+                               value: '50'
+                         - name: readonly
+                           children:
+                             - name: id
+                               value: readonly
+                             - name: type
+                               value: boolean
+                             - name: name
+                               value: Read Only
+                         - name: required
+                           children:
+                             - name: id
+                               value: required
+                             - name: type
+                               value: boolean
+                             - name: name
+                               value: Required
+
+      .. note::
+         Installation rejects a ``form-control`` entry that is still in the FE1 format. The entry must be a
+         ``<control>`` with an ``id`` and a ``<descriptor>``. An FE1 package that is already installed stays in
+         ``site-config-tools.xml``. Studio 5.0 Marketplace uninstall removes ``form-control`` wiring from
+         ``ui.xml``. Remove a leftover ``site-config-tools.xml`` entry by hand. ``copy-plugin`` leaves the plugin
+         out of the registry, so Plugin Management uninstall has no registry entry for that install.
 
    .. tab:: datasource
 
-      Below is a sample auto-wiring setup for a data source.
+      Below is a sample FE2 auto-wiring setup for a data source. The plugin file is an ES module that
+      ``export default`` a ``PluginDescriptor`` with a ``dataSources`` map; the installation uses **form-datasource**
+      to add the data source to the Type Builder catalog in ``ui.xml``. See :ref:`building-plugins-form-ds-fe2`.
 
       .. code-block:: yaml
-         :caption: *Example installation for a data source*
+         :caption: *Example FE2 installation for a data source (Type Builder / ui.xml)*
          :linenos:
 
          installation:
            - type: form-datasource
-             elementXpath: //datasource/plugin[pluginId='org.craftercms.plugin.datasource']
+             elementXpath: //dataSources/dataSource[@id='json-list']
              element:
-               name: datasource
+               name: dataSource
+               attributes:
+                 - name: id
+                   value: json-list
                children:
                  - name: plugin
-                   children:
-                     - name: pluginId
-                       value: org.craftercms.plugin.datasource
+                   attributes:
+                     - name: id
+                       value: org.craftercms.plugin.exdatasource
                      - name: type
                        value: datasource
                      - name: name
-                       value: text-input
-                     - name: filename
+                       value: json-list
+                     - name: file
                        value: main.js
-                     - name: icon
+                 - name: icon
+                   attributes:
+                     - name: id
+                       value: '@mui/icons-material/ListAltOutlined'
+                 - name: descriptor
+                   children:
+                     - name: id
+                       value: json-list
+                     - name: name
+                       value: JSON List
+                     - name: description
+                       value: Key/value options loaded from a JSON URL
+                     - name: type
+                       value: item
+                     - name: sections
                        children:
-                     - name: class
-                       value: fa-pencil-square-o
+                         - name: id
+                           value: properties
+                         - name: title
+                           value: Options
+                         - name: fields
+                           value: url
+                     - name: fields
+                       children:
+                         - name: url
+                           children:
+                             - name: id
+                               value: url
+                             - name: type
+                               value: string
+                             - name: name
+                               value: URL
+
+      .. note::
+         Installation rejects a ``form-datasource`` entry that is still in the FE1 format. The entry must be a
+         ``<dataSource>`` with an ``id`` and a ``<descriptor>``. An FE1 package that is already installed stays in
+         ``site-config-tools.xml``. Studio 5.0 Marketplace uninstall removes ``form-datasource`` wiring from
+         ``ui.xml``. Remove a leftover ``site-config-tools.xml`` entry by hand. ``copy-plugin`` leaves the plugin
+         out of the registry, so Plugin Management uninstall has no registry entry for that install.
 
    .. tab:: preview-app
 
@@ -857,11 +975,13 @@ or through the :ref:`Crafter CLI <crafter-cli>`.
 If you need to *manually* load assets from your plugin (e.g. set the ``src`` of a ``<script />``,
 set the ``href`` of a ``<link />``, set the ``src`` of an ``<img />``, etc.), you should use the following URL
 
-``/studio/1/plugin/file?siteId={siteId}&type={yourPluginType}&name={yourPluginName}&file={fileName}``
+``/studio/1/plugin/{siteId}/file/{pluginId}/{yourPluginType}/{yourPluginName}/{fileName}``
 
-If your extensions is nested on a plugin id directory, you should also include the ``pluginId`` argument.
+Use ``_`` as ``pluginId`` when the plugin was installed without an id:
 
-``/studio/1/plugin/file?siteId={siteId}&pluginId={yourPluginId}&type={yourPluginType}&name={yourPluginName}&file={fileName}``
+``/studio/1/plugin/{siteId}/file/_/{yourPluginType}/{yourPluginName}/{fileName}``
+
+The 4.x query URL ``/studio/1/plugin/file?siteId=...`` is still accepted in 5.0 and will be removed in the future.
 
 |hr|
 
@@ -909,7 +1029,10 @@ Install a plugin in development from a Studio local folder
 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 For developers who want to test out their plugins before submitting to the Crafter Marketplace, CrafterCMS
 provides a CLI command ``copy-plugin`` for installing a plugin from a Studio local folder into a project using
-the ``crafter-cli``.
+the ``crafter-cli``. Copy-plugin copies the files and wires the installation. It leaves the plugin out of
+``config/plugins/registry.yaml``. Plugin Management lists registry entries. A later copy-plugin of the same id
+proceeds, and a later Marketplace install of that id also proceeds, because the already-installed check reads the
+registry. Plugin Management uninstall finds no registry entry for a copy-plugin install.
 
 Let's take a look at an example to show how to install a plugin using the CrafterCMS cli ``copy-plugin`` command.
 We'll use a project named ``myeditorial`` where we will be installing the plugin, and the plugin we want to

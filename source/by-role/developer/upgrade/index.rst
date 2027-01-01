@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.1.0
+:last-updated: 5.0.0
 :orphan:
 
 .. meta::
@@ -58,3 +58,8 @@ Upgrade In-Context Editing
 If upgrading from CrafterCMS 4.0 with Experience Builder (XB) already in your project/site, there is nothing to upgrade.
 
 However, if upgrading from 3.0 or 3.1 In-Context Editing (ICE) or 4.0 with ICE in compatibility mode, then you may consider upgrading to XB. This is not required, but is recommended. To upgrade to XB, see this guide: :ref:`upgrading-in-context-editing`.
+
+----------------------------
+Upgrade Forms Engine Plugins
+----------------------------
+CrafterCMS 5.0 replaces the Forms Engine with Forms Engine 2 and the content type editor with the Type Builder. Custom form control and data source plugins written for the previous Forms Engine don't load in Forms Engine 2 and must be migrated. To migrate them, see this guide: :ref:`upgrading-forms-engine-plugins`.
