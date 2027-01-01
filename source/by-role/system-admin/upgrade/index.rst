@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.3
+:last-updated: 5.0.0
 
 .. meta::
    :description: Complete guide to upgrading CrafterCMS on servers, Docker, Kubernetes, and clusters, including search migration to OpenSearch.
@@ -100,6 +100,33 @@ Here are the instructions for upgrading CrafterCMS based on how it was installed
 
 |hr|
 
+.. _upgrade-notes-for-craftercms-5.0:
+
+--------------------------------
+Upgrade Notes for CrafterCMS 5.0
+--------------------------------
+Studio will not start against an external database until you opt in.
+See :ref:`breaking changes in CrafterCMS 5.0 <breaking-changes-in-craftercms-5-0>`.
+
+- Add the opt-in to the existing ``studio-config-override.yaml`` before starting Studio. The property is YAML only.
+  See :ref:`studio-external-database` for a binary install, Docker (bind-mount the override file), and Kubernetes
+  (the override lives in a ConfigMap).
+- Embedded-database installs need no change. Crafter Engine is unaffected.
+- ``localhost`` and ``::1`` in ``MARIADB_HOST`` are normalized to ``127.0.0.1``. A remote ``MARIADB_HOST`` is still
+  honored in this release and logs a warning. ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST`` takes precedence and is kept as
+  written, including ``localhost`` and ``::1``. An empty value counts as unset.
+- The upgrade script can keep your existing ``crafter-setenv.sh``. See :ref:`upgrading-craftercms-on-a-server`.
+  A retained 4.x script reads ``MARIADB_HOST`` and does not read ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST``. Keep the
+  remote host in ``MARIADB_HOST`` until the script includes the 5.x host handling. If you set only
+  ``CRAFTER_DEPRECATED_EXTERNAL_DB_HOST`` while that older script is kept, and ``MARIADB_HOST`` is unset,
+  ``MARIADB_HOST`` becomes ``127.0.0.1`` and Studio uses the embedded database.
+- The setting and those environment variables will be removed in a future release
+  (`#9536 <https://github.com/craftersoftware/craftercms/issues/9536>`__).
+
+See :ref:`breaking changes in CrafterCMS 5 <breaking-changes-5-x>` for what Studio treats as an external database and
+the startup failure.
+
+|hr|
 
 .. _upgrade-notes-for-craftercms-5.0.0:
 
