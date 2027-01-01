@@ -1,5 +1,5 @@
 :is-up-to-date: True
-:last-updated: 4.7.1
+:last-updated: 5.0.0
 :orphan:
 
 .. index:: Blueprints, Blueprint, Create a Blueprint
@@ -574,7 +574,7 @@ Since a blueprint is very similar in its layout to a project, you can modify a b
 
        * Specifically, ``permission-mappings-config.xml`` and ``site-config.xml`` use ``{siteName}`` in a way where Studio replaces it with the project's name when creating a project. Sample files keep their ``{siteName}``.
        * ``permission-mappings-config.xml`` uses it in ``<site id="{siteName}">``
-       * ``site-config.xml`` uses it in ``<wem-project>{siteName}</wem-project>`` and ``<display-name>{siteName}</display-name>``
+       * ``site-config.xml`` uses it in ``<display-name>{siteName}</display-name>``
 
     * Each project is made up of 2 different Git repos, ``sandbox`` and ``published``. Inside of either of them, lie the project's folders and also the ``.git/`` folder. You need to move this project folders back to the blueprint folder, but avoid copying the ``.git/`` folder, as it's unnecessary for the final distributable package and may even contain sensitive information.
 
